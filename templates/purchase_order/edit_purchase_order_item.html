@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Edit Purchase Order Item</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <p>
+
+        Product
+
+        <br>
+
+        <input
+            type="text"
+            value="{{ item.product }}"
+            readonly
+        >
+
+    </p>
+
+    <p>
+
+        Quantity
+
+        <br>
+
+        <input
+            type="number"
+            name="quantity"
+            value="{{ item.quantity }}"
+            min="1"
+            required
+        >
+
+    </p>
+
+    <button type="submit">
+
+        Save Changes
+
+    </button>
+
+</form>
+
+{% endblock %}

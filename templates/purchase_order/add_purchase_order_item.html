@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Add Product to Purchase Order</h1>
+
+<hr>
+
+<p>
+    <strong>PO Number:</strong>
+    {{ purchase_order.purchase_orderID }}
+</p>
+
+<p>
+    <strong>Supplier:</strong>
+    {{ purchase_order.supplier.supplier_name }}
+</p>
+
+<hr>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <p>
+        <label for="product">
+            <strong>Product:</strong>
+        </label>
+    </p>
+
+    <select
+        id="product"
+        name="product"
+        required
+    >
+
+        <option value="">
+            -- Select Product --
+        </option>
+
+        {% for product in products %}
+
+        <option value="{{ product.id }}">
+            {{ product.product_name }}
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+    <br>
+    <br>
+
+    <p>
+        <label for="quantity">
+            <strong>Quantity:</strong>
+        </label>
+    </p>
+
+    <input
+        type="number"
+        id="quantity"
+        name="quantity"
+        min="1"
+        required
+    >
+
+    <br>
+    <br>
+
+    <button type="submit">
+        Add Product
+    </button>
+
+    <a href="{% url 'purchase_order_detail' purchase_order.id %}">
+        Cancel
+    </a>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Add Product</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <p>
+        Supplier<br>
+
+        <select name="supplier">
+
+            {% for supplier in suppliers %}
+
+                <option value="{{ supplier.id }}">
+                    {{ supplier.supplier_name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+    </p>
+
+    <p>
+        Product Name<br>
+        <input type="text" name="product_name">
+    </p>
+
+    <p>
+        Category<br>
+
+        <select name="category">
+
+            {% for category in categories %}
+
+                <option value="{{ category.0 }}">
+                    {{ category.1 }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+    </p>
+
+    <p>
+        Unit<br>
+
+        <select name="unit">
+
+            {% for unit in units %}
+
+                <option value="{{ unit.0 }}">
+                    {{ unit.1 }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+    </p>
+
+    <p>
+        Cost Price<br>
+        <input type="number" step="0.01" name="cost_price">
+    </p>
+
+    <p>
+        Selling Price<br>
+        <input type="number" step="0.01" name="selling_price">
+    </p>
+
+    <p>
+        Stock Quantity<br>
+        <input type="number" name="stock_quantity">
+    </p>
+
+    <button type="submit">
+
+        Save Product
+
+    </button>
+
+</form>
+
+{% endblock %}

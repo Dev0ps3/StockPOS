@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Receive Purchase Order</h2>
+
+<hr>
+
+<p>
+
+Are you sure you want to receive
+
+<b>{{ purchase_order.purchase_orderID }}</b>?
+
+</p>
+
+<p>
+
+This will:
+
+</p>
+
+<ul>
+
+    <li>Increase product stocks</li>
+
+    <li>Change status to Received</li>
+
+    <li>This action cannot be performed twice.</li>
+
+</ul>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <button type="submit">
+
+        Confirm Receive
+
+    </button>
+
+</form>
+
+<br>
+
+<a href="{% url 'purchase_order_list' %}">
+
+Cancel
+
+</a>
+
+{% endblock %}

@@ -1,0 +1,962 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="users-page">
+
+    <!-- =====================================================
+         USERS HEADER
+         ===================================================== -->
+
+    <div class="users-header">
+
+        <div>
+            <h1>Users</h1>
+            <p>Manage system users and account access.</p>
+        </div>
+
+        <button
+            class="users-add-button"
+            type="button"
+        >
+            + Add User
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         USERS CARD
+         ===================================================== -->
+
+    <div class="users-card">
+
+        <div class="users-toolbar">
+
+            <div>
+                <h2>System Users</h2>
+                <p>Registered accounts in StockPOS</p>
+            </div>
+
+            <div class="users-filters">
+
+                <input
+                    type="text"
+                    id="usersSearch"
+                    placeholder="Search users..."
+                >
+
+                <select id="usersStatusFilter">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             USERS TABLE
+             ================================================= -->
+
+        <div class="users-table-container">
+
+            <table class="users-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Username</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Date Joined</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr class="users-row">
+
+                        <td>
+                            <strong>{{ user.username }}</strong>
+                        </td>
+
+                        <td>
+                            {% if user.first_name or user.last_name %}
+                                {{ user.first_name }} {{ user.last_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        
+                        <td>
+                            {% with group=user.groups.first %}
+                                {% if group %}
+                                    <span class="users-role">
+                                        {{ group.name }}
+                                    </span>
+                                {% else %}
+                                    <span class="users-role none">
+                                        No Role
+                                    </span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+
+                        <td>
+
+                            {% if user.is_active %}
+
+                                <span class="users-status active">
+                                    Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="users-status inactive">
+                                    Inactive
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ user.date_joined|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+
+    <div class="users-actions">
+
+        <button
+            type="button"
+            class="users-action-button view-user-button"
+            title="View User"
+
+            data-user-id="{{ user.id }}"
+            data-username="{{ user.username }}"
+            data-first-name="{{ user.first_name }}"
+            data-last-name="{{ user.last_name }}"
+            data-role="{% with group=user.groups.first %}{% if group %}{{ group.name }}{% else %}No Role Assigned{% endif %}{% endwith %}"
+            data-status="{% if user.is_active %}Active{% else %}Inactive{% endif %}"
+            data-date-joined="{{ user.date_joined|date:'F d, Y' }}"
+        >
+            <img
+                src="{% static 'icons/view.svg' %}"
+                alt="View"
+            >
+        </button>
+
+
+        <button
+            type="button"
+            class="users-action-button edit-user-button"
+            title="Edit User"
+
+            data-user-id="{{ user.id }}"
+            data-username="{{ user.username }}"
+            data-first-name="{{ user.first_name }}"
+            data-last-name="{{ user.last_name }}"
+            data-role="{% with group=user.groups.first %}{% if group %}{{ group.name }}{% else %}Cashier{% endif %}{% endwith %}"
+        >
+            <img
+                src="{% static 'icons/edit.svg' %}"
+                alt="Edit"
+            >
+        </button>
+
+
+        <button
+            type="button"
+            class="users-action-button delete-user-button"
+            title="Delete User"
+
+            data-user-id="{{ user.id }}"
+            data-username="{{ user.username }}"
+        >
+            <img
+                src="{% static 'icons/delete.svg' %}"
+                alt="Delete"
+            >
+        </button>
+
+    </div>
+
+</td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="6"
+                            class="users-empty"
+                        >
+                            No users found.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ADD USER MODAL -->
+<div class="users-modal" id="addUserModal">
+
+    <div class="users-modal-content">
+
+        <div class="users-modal-header">
+
+            <div>
+                <h2>Add User</h2>
+                <p>Create a new StockPOS system account.</p>
+            </div>
+
+            <button
+                type="button"
+                class="users-modal-close"
+                id="addUserModalClose"
+            >
+                ×
+            </button>
+
+        </div>
+
+        {% if error %}
+            <div class="users-form-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+
+        <form id="addUserForm" method="POST">
+
+            {% csrf_token %}
+
+            <div class="users-form-group">
+                <label for="addUsername">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="addUsername"
+                    name="username"
+                    placeholder="Enter username"
+                >
+            </div>
+
+
+            <div class="users-form-row">
+
+                <div class="users-form-group">
+                    <label for="addFirstName">
+                        First Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="addFirstName"
+                        name="first_name"
+                        placeholder="Enter first name"
+                    >
+                </div>
+
+
+                <div class="users-form-group">
+                    <label for="addLastName">
+                        Last Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="addLastName"
+                        name="last_name"
+                        placeholder="Enter last name"
+                    >
+                </div>
+
+                <div class="users-form-group">
+                    <label for="addRole">
+                        Role
+                    </label>
+
+                    <select
+                        id="addRole"
+                        name="role"
+                    >
+                        <option value="Cashier">Cashier</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+
+            </div>
+
+
+            <div class="users-form-group">
+                <label for="addPassword">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="addPassword"
+                    name="password"
+                    placeholder="Enter password"
+                >
+            </div>
+
+
+            <div class="users-form-group">
+                <label for="addConfirmPassword">
+                    Confirm Password
+                </label>
+
+                <input
+                    type="password"
+                    id="addConfirmPassword"
+                    name="confirm_password"
+                    placeholder="Confirm password"
+                >
+            </div>
+
+
+            <div class="users-modal-footer">
+
+                <button
+                    type="button"
+                    class="users-cancel-button"
+                    id="addUserCancel"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="users-create-button"
+                >
+                    Create User
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- VIEW USER MODAL -->
+<div class="users-modal" id="viewUserModal">
+
+    <div class="users-modal-content">
+
+        <div class="users-modal-header">
+
+            <div>
+                <h2>User Details</h2>
+                <p>View system account information.</p>
+            </div>
+
+            <button
+                type="button"
+                class="users-modal-close"
+                id="viewUserModalClose"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="users-details">
+
+            <div class="users-detail-item">
+                <span>Username</span>
+                <strong id="viewUsername">—</strong>
+            </div>
+
+
+            <div class="users-detail-item">
+                <span>Name</span>
+                <strong id="viewName">—</strong>
+            </div>
+
+
+            <div class="users-detail-item">
+                <span>Role</span>
+                <strong id="viewRole">—</strong>
+            </div>
+
+
+            <div class="users-detail-item">
+                <span>Status</span>
+                <strong id="viewStatus">—</strong>
+            </div>
+
+
+            <div class="users-detail-item">
+                <span>Date Joined</span>
+                <strong id="viewDateJoined">—</strong>
+            </div>
+
+        </div>
+
+
+        <div class="users-modal-footer">
+
+            <button
+                type="button"
+                class="users-cancel-button"
+                id="viewUserClose"
+            >
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- EDIT USER MODAL -->
+<div class="users-modal" id="editUserModal">
+
+    <div class="users-modal-content">
+
+        <div class="users-modal-header">
+
+            <div>
+                <h2>Edit User</h2>
+                <p>Update system account information.</p>
+            </div>
+
+            <button
+                type="button"
+                class="users-modal-close"
+                id="editUserModalClose"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            id="editUserForm"
+            method="POST"
+        >
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="action"
+                value="edit"
+            >
+
+            <input
+                type="hidden"
+                name="user_id"
+                id="editUserId"
+            >
+
+
+            <div class="users-form-group">
+
+                <label for="editUsername">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="editUsername"
+                    name="username"
+                >
+
+            </div>
+
+
+            <div class="users-form-row">
+
+                <div class="users-form-group">
+
+                    <label for="editFirstName">
+                        First Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="editFirstName"
+                        name="first_name"
+                    >
+
+                </div>
+
+
+                <div class="users-form-group">
+
+                    <label for="editLastName">
+                        Last Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="editLastName"
+                        name="last_name"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="users-form-group">
+
+                <label for="editRole">
+                    Role
+                </label>
+
+                <select
+                    id="editRole"
+                    name="role"
+                >
+                    <option value="Cashier">Cashier</option>
+                    <option value="Admin">Admin</option>
+                </select>
+
+            </div>
+
+
+            <div class="users-form-group">
+
+                <label for="editPassword">
+                    New Password
+                </label>
+
+                <input
+                    type="password"
+                    id="editPassword"
+                    name="password"
+                    placeholder="Leave blank to keep current password"
+                >
+
+            </div>
+
+
+            <div class="users-form-group">
+
+                <label for="editConfirmPassword">
+                    Confirm New Password
+                </label>
+
+                <input
+                    type="password"
+                    id="editConfirmPassword"
+                    name="confirm_password"
+                    placeholder="Leave blank to keep current password"
+                >
+
+            </div>
+
+
+            <div class="users-modal-footer">
+
+                <button
+                    type="button"
+                    class="users-cancel-button"
+                    id="editUserCancel"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="users-create-button"
+                >
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- DELETE USER MODAL -->
+<div class="users-modal" id="deleteUserModal">
+
+    <div class="users-modal-content users-delete-modal">
+
+        <div class="users-modal-header">
+
+            <div>
+                <h2>Delete User</h2>
+                <p>Remove a system account.</p>
+            </div>
+
+            <button
+                type="button"
+                class="users-modal-close"
+                id="deleteUserModalClose"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="users-delete-content">
+
+            <div class="users-delete-icon">
+                <img
+                    src="{% static 'icons/delete.svg' %}"
+                    alt=""
+                >
+            </div>
+
+            <h3>
+                Delete <span id="deleteUsername">user</span>?
+            </h3>
+
+            <p>
+                This action will permanently remove this user account.
+            </p>
+
+        </div>
+
+
+        <form
+            id="deleteUserForm"
+            method="POST"
+        >
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="action"
+                value="delete"
+            >
+
+            <input
+                type="hidden"
+                name="user_id"
+                id="deleteUserId"
+            >
+
+
+            <div class="users-modal-footer">
+
+                <button
+                    type="button"
+                    class="users-cancel-button"
+                    id="deleteUserCancel"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="users-delete-confirm-button"
+                >
+                    Delete User
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+    const usersSearch = document.getElementById('usersSearch');
+    const usersStatusFilter = document.getElementById('usersStatusFilter');
+    const usersRows = document.querySelectorAll('.users-row');
+
+    function filterUsers() {
+
+        const searchValue = usersSearch.value.toLowerCase().trim();
+        const statusValue = usersStatusFilter.value;
+
+        usersRows.forEach(function (row) {
+
+            const username = row.cells[0].textContent.toLowerCase();
+            const name = row.cells[1].textContent.toLowerCase();
+
+            const statusElement = row.querySelector('.users-status');
+
+            let userStatus = '';
+
+            if (statusElement) {
+                userStatus = statusElement.classList.contains('active')
+                    ? 'active'
+                    : 'inactive';
+            }
+
+            const matchesSearch =
+                username.includes(searchValue) ||
+                name.includes(searchValue);
+
+            const matchesStatus =
+                statusValue === '' ||
+                userStatus === statusValue;
+
+            if (matchesSearch && matchesStatus) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    usersSearch.addEventListener('input', filterUsers);
+    usersStatusFilter.addEventListener('change', filterUsers);
+
+
+    const addUserButton = document.querySelector('.users-add-button');
+    const addUserModal = document.getElementById('addUserModal');
+    const addUserModalClose = document.getElementById('addUserModalClose');
+    const addUserCancel = document.getElementById('addUserCancel');
+
+
+    addUserButton.addEventListener('click', function () {
+        addUserModal.classList.add('show');
+    });
+
+
+    addUserModalClose.addEventListener('click', function () {
+        addUserModal.classList.remove('show');
+    });
+
+
+    addUserCancel.addEventListener('click', function () {
+        addUserModal.classList.remove('show');
+    });
+
+
+    addUserModal.addEventListener('click', function (event) {
+
+        if (event.target === addUserModal) {
+            addUserModal.classList.remove('show');
+        }
+
+    });
+
+/* =========================================================
+   VIEW USER
+   ========================================================= */
+
+const viewUserModal = document.getElementById('viewUserModal');
+const viewUserModalClose = document.getElementById('viewUserModalClose');
+const viewUserClose = document.getElementById('viewUserClose');
+
+const viewUsername = document.getElementById('viewUsername');
+const viewName = document.getElementById('viewName');
+const viewRole = document.getElementById('viewRole');
+const viewStatus = document.getElementById('viewStatus');
+const viewDateJoined = document.getElementById('viewDateJoined');
+
+
+document.querySelectorAll('.view-user-button').forEach(function (button) {
+
+    button.addEventListener('click', function () {
+
+        const username = this.dataset.username;
+        const firstName = this.dataset.firstName;
+        const lastName = this.dataset.lastName;
+        const role = this.dataset.role;
+        const status = this.dataset.status;
+        const dateJoined = this.dataset.dateJoined;
+
+        const fullName =
+            `${firstName} ${lastName}`.trim();
+
+        viewUsername.textContent =
+            username || '—';
+
+        viewName.textContent =
+            fullName || '—';
+
+        viewRole.textContent =
+            role || 'No Role Assigned';
+
+        viewStatus.textContent =
+            status || '—';
+
+        viewDateJoined.textContent =
+            dateJoined || '—';
+
+        viewUserModal.classList.add('show');
+    });
+
+});
+
+
+viewUserModalClose.addEventListener('click', function () {
+    viewUserModal.classList.remove('show');
+});
+
+
+viewUserClose.addEventListener('click', function () {
+    viewUserModal.classList.remove('show');
+});
+
+
+viewUserModal.addEventListener('click', function (event) {
+
+    if (event.target === viewUserModal) {
+        viewUserModal.classList.remove('show');
+    }
+
+});
+
+
+/* =========================================================
+   EDIT USER
+   ========================================================= */
+
+const editUserModal = document.getElementById('editUserModal');
+const editUserModalClose = document.getElementById('editUserModalClose');
+const editUserCancel = document.getElementById('editUserCancel');
+
+const editUserId = document.getElementById('editUserId');
+const editUsername = document.getElementById('editUsername');
+const editFirstName = document.getElementById('editFirstName');
+const editLastName = document.getElementById('editLastName');
+const editRole = document.getElementById('editRole');
+const editPassword = document.getElementById('editPassword');
+const editConfirmPassword =
+    document.getElementById('editConfirmPassword');
+
+
+document.querySelectorAll('.edit-user-button').forEach(function (button) {
+
+    button.addEventListener('click', function () {
+
+        editUserId.value =
+            this.dataset.userId;
+
+        editUsername.value =
+            this.dataset.username;
+
+        editFirstName.value =
+            this.dataset.firstName;
+
+        editLastName.value =
+            this.dataset.lastName;
+
+        editRole.value =
+            this.dataset.role === 'Admin'
+                ? 'Admin'
+                : 'Cashier';
+
+        editPassword.value = '';
+        editConfirmPassword.value = '';
+
+        editUserModal.classList.add('show');
+    });
+
+});
+
+
+editUserModalClose.addEventListener('click', function () {
+    editUserModal.classList.remove('show');
+});
+
+
+editUserCancel.addEventListener('click', function () {
+    editUserModal.classList.remove('show');
+});
+
+
+editUserModal.addEventListener('click', function (event) {
+
+    if (event.target === editUserModal) {
+        editUserModal.classList.remove('show');
+    }
+
+});
+
+
+/* =========================================================
+   DELETE USER
+   ========================================================= */
+
+const deleteUserModal = document.getElementById('deleteUserModal');
+const deleteUserModalClose =
+    document.getElementById('deleteUserModalClose');
+
+const deleteUserCancel =
+    document.getElementById('deleteUserCancel');
+
+const deleteUserId =
+    document.getElementById('deleteUserId');
+
+const deleteUsername =
+    document.getElementById('deleteUsername');
+
+
+document.querySelectorAll('.delete-user-button').forEach(function (button) {
+
+    button.addEventListener('click', function () {
+
+        deleteUserId.value =
+            this.dataset.userId;
+
+        deleteUsername.textContent =
+            this.dataset.username;
+
+        deleteUserModal.classList.add('show');
+    });
+
+});
+
+
+deleteUserModalClose.addEventListener('click', function () {
+    deleteUserModal.classList.remove('show');
+});
+
+
+deleteUserCancel.addEventListener('click', function () {
+    deleteUserModal.classList.remove('show');
+});
+
+
+deleteUserModal.addEventListener('click', function (event) {
+
+    if (event.target === deleteUserModal) {
+        deleteUserModal.classList.remove('show');
+    }
+
+});
+
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,409 @@
+{% extends 'base.html' %}
+
+{% load static humanize %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <!-- =================================================
+         DASHBOARD HEADER
+    ================================================== -->
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Dashboard</h1>
+
+            <p>
+                Monitor your inventory, suppliers and purchase orders.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SUMMARY CARDS
+    ================================================== -->
+
+    <div class="dashboard-summary-grid">
+
+        <!-- PRODUCTS -->
+
+        <div class="summary-card">
+
+            <div class="summary-card-icon">
+                <img
+                    src="{% static 'icons/products.svg' %}"
+                    alt=""
+                >
+            </div>
+
+            <div class="summary-card-content">
+
+                <span class="summary-card-label">
+                    Total Products
+                </span>
+
+                <strong class="summary-card-value">
+                    {{ total_products }}
+                </strong>
+
+                <span class="summary-card-note">
+                    Products in inventory
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- SUPPLIERS -->
+
+        <div class="summary-card">
+
+            <div class="summary-card-icon">
+                <img
+                    src="{% static 'icons/suppliers.svg' %}"
+                    alt=""
+                >
+            </div>
+
+            <div class="summary-card-content">
+
+                <span class="summary-card-label">
+                    Total Suppliers
+                </span>
+
+                <strong class="summary-card-value">
+                    {{ total_suppliers }}
+                </strong>
+
+                <span class="summary-card-note">
+                    Registered suppliers
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- PENDING ORDERS -->
+
+        <div class="summary-card">
+
+            <div class="summary-card-icon">
+                <img
+                    src="{% static 'icons/purchase-orders.svg' %}"
+                    alt=""
+                >
+            </div>
+
+            <div class="summary-card-content">
+
+                <span class="summary-card-label">
+                    Pending Orders
+                </span>
+
+                <strong class="summary-card-value">
+                    {{ pending_purchase_orders }}
+                </strong>
+
+                <span class="summary-card-note">
+                    Purchase orders
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOW STOCK -->
+
+        <div class="summary-card">
+
+            <div class="summary-card-icon warning-icon">
+                <img
+                    src="{% static 'icons/warning.svg' %}"
+                    alt=""
+                >
+            </div>
+
+            <div class="summary-card-content">
+
+                <span class="summary-card-label">
+                    Low Stock
+                </span>
+
+                <strong class="summary-card-value">
+                    {{ low_stock_items }}
+                </strong>
+
+                <span class="summary-card-note">
+                    Need attention
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         QUICK ACTIONS
+    ================================================== -->
+
+    <section class="dashboard-panel quick-actions-panel">
+
+        <div class="panel-title">
+            <h2>Quick Actions</h2>
+        </div>
+
+        <div class="quick-actions">
+
+            <a
+                href="{% url 'sales_pos' %}"
+                class="quick-action-button"
+            >
+                <img
+                    src="{% static 'icons/sales.svg' %}"
+                    alt=""
+                >
+
+                <span>New Sale</span>
+            </a>
+
+
+            <a
+                href="{% url 'product_list' %}"
+                class="quick-action-button"
+            >
+                <img
+                    src="{% static 'icons/products.svg' %}"
+                    alt=""
+                >
+
+                <span>Add Product</span>
+            </a>
+
+
+            <a
+                href="{% url 'purchase_order_list' %}"
+                class="quick-action-button"
+            >
+                <img
+                    src="{% static 'icons/purchase-orders.svg' %}"
+                    alt=""
+                >
+
+                <span>New Purchase Order</span>
+            </a>
+
+
+            <a
+                href="{% url 'reports' %}"
+                class="quick-action-button"
+            >
+                <img
+                    src="{% static 'icons/reports.svg' %}"
+                    alt=""
+                >
+
+                <span>View Reports</span>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         MIDDLE SECTION
+    ================================================== -->
+
+    <div class="dashboard-middle-grid">
+
+
+        <!-- RECENT TRANSACTIONS -->
+
+        <section class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <h2>Recent Transactions</h2>
+
+                <a href="{% url 'sales_pos' %}">
+                    View All
+                </a>
+
+            </div>
+
+
+            {% if recent_transactions %}
+                <div class="recent-transactions-list">
+                    {% for sale in recent_transactions %}
+                        <div class="recent-transaction">
+                            <div>
+                                <strong>{{ sale.transactionID }}</strong>
+                                <span>{{ sale.customer_name }}</span>
+                            </div>
+
+                            <div class="recent-transaction-right">
+                                <strong>₱{{ sale.grand_total|floatformat:2|intcomma }}</strong>
+                                <span>{{ sale.sale_date|date:"M d, Y h:i A" }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="dashboard-empty-state">
+                    <img
+                        src="{% static 'icons/sales.svg' %}"
+                        alt=""
+                    >
+                    <strong>
+                        No recent transactions
+                    </strong>
+                    <span>
+                        Completed sales will appear here.
+                    </span>
+                </div>
+            {% endif %}
+
+        </section>
+
+
+        <!-- STOCK ALERTS -->
+
+        <section class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <h2>Stock Alerts</h2>
+
+                <a href="{% url 'product_list' %}">
+                    View Inventory
+                </a>
+
+            </div>
+
+
+            {% if low_stock_items > 0 %}
+
+                <div class="stock-alert stock-alert-warning">
+
+                    <img
+                        src="{% static 'icons/warning.svg' %}"
+                        alt=""
+                    >
+
+                    <div>
+                        <strong>
+                            Low stock items need attention
+                        </strong>
+
+                        <span>
+                            {{ low_stock_items }}
+                            product{{ low_stock_items|pluralize }}
+                            currently below the stock threshold.
+                        </span>
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="dashboard-empty-state compact">
+
+                    <img
+                        src="{% static 'icons/check.svg' %}"
+                        alt=""
+                    >
+
+                    <strong>
+                        Stock levels look good
+                    </strong>
+
+                    <span>
+                        No low-stock products at the moment.
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+
+    <!-- =================================================
+         BOTTOM SUMMARY
+    ================================================== -->
+
+    <div class="dashboard-bottom-grid">
+
+
+        <!-- SUPPLIERS -->
+
+        <div class="bottom-stat-card">
+
+            <span class="bottom-stat-label">
+                Total Suppliers
+            </span>
+
+            <strong class="bottom-stat-value">
+                {{ total_suppliers }}
+            </strong>
+
+            <span class="bottom-stat-note">
+                Registered suppliers
+            </span>
+
+        </div>
+
+
+        <!-- PRODUCTS -->
+
+        <div class="bottom-stat-card">
+
+            <span class="bottom-stat-label">
+                Total Products
+            </span>
+
+            <strong class="bottom-stat-value">
+                {{ total_products }}
+            </strong>
+
+            <span class="bottom-stat-note">
+                Items in inventory
+            </span>
+
+        </div>
+
+
+        <!-- PURCHASE ORDERS -->
+
+        <div class="bottom-stat-card">
+
+            <span class="bottom-stat-label">
+                Pending Purchase Orders
+            </span>
+
+            <strong class="bottom-stat-value">
+                {{ pending_purchase_orders }}
+            </strong>
+
+            <span class="bottom-stat-note">
+                Orders awaiting completion
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

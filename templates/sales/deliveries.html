@@ -1,0 +1,1372 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Customer Deliveries</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/styles.css' %}"
+    >
+
+    <style>
+
+        /* =====================================================
+           DELIVERY MANAGEMENT PAGE
+           ===================================================== */
+
+        .delivery-management-page {
+            min-height: 100vh;
+            padding: 30px;
+            box-sizing: border-box;
+            background: #f5f6f8;
+        }
+
+        .delivery-management-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .delivery-management-header h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #222222;
+        }
+
+        .delivery-management-header p {
+            margin: 6px 0 0;
+            color: #777777;
+            font-size: 14px;
+        }
+
+        .delivery-back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #d8dde5;
+            color: #333333;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .delivery-back-button:hover {
+            background: #f0f2f5;
+        }
+
+
+        /* =====================================================
+           MAIN DELIVERY CARD
+           ===================================================== */
+
+        .delivery-management-card {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e0e3e8;
+            border-radius: 12px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .delivery-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .delivery-table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        .delivery-table th {
+            padding: 14px 16px;
+            background: #f8f9fb;
+            border-bottom: 1px solid #e0e3e8;
+            color: #555555;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .delivery-table td {
+            padding: 15px 16px;
+            border-bottom: 1px solid #eeeeee;
+            color: #333333;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .delivery-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .delivery-table tbody tr:hover {
+            background: #fafbfc;
+        }
+
+
+        /* =====================================================
+           STATUS BADGE
+           ===================================================== */
+
+        .delivery-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #eef2f7;
+            color: #444444;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+
+        /* =====================================================
+           STATUS UPDATE CONTROLS
+           ===================================================== */
+
+        .delivery-status-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 190px;
+        }
+
+        .delivery-status-select {
+            height: 34px;
+            padding: 0 9px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #333333;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .delivery-status-select:focus {
+            border-color: #2563eb;
+            box-shadow:
+                0 0 0 2px
+                rgba(37, 99, 235, 0.10);
+        }
+
+        .delivery-save-status-button {
+            height: 34px;
+            padding: 0 10px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .delivery-save-status-button:hover {
+            background: #1d4ed8;
+        }
+
+        .delivery-save-status-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+
+        /* =====================================================
+           VIEW BUTTON
+           ===================================================== */
+
+        .delivery-view-button {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .delivery-view-button img {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+
+        .delivery-view-button:hover {
+            background: #1d4ed8;
+        }
+
+
+        /* =====================================================
+           STATUS MESSAGE
+           ===================================================== */
+
+        .delivery-status-message {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 10001;
+            display: none;
+            max-width: 320px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: #222222;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow:
+                0 8px 24px
+                rgba(0, 0, 0, 0.18);
+        }
+
+        .delivery-status-message.show {
+            display: block;
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+           ===================================================== */
+
+        .delivery-empty-state {
+            padding: 60px 30px;
+            text-align: center;
+        }
+
+        .delivery-empty-icon {
+            margin-bottom: 12px;
+            font-size: 42px;
+        }
+
+        .delivery-empty-state h2 {
+            margin: 0 0 8px;
+            color: #333333;
+            font-size: 20px;
+        }
+
+        .delivery-empty-state p {
+            max-width: 500px;
+            margin: 0 auto 20px;
+            color: #777777;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .delivery-empty-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 15px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .delivery-empty-button:hover {
+            background: #1d4ed8;
+        }
+
+
+        /* =====================================================
+           DELIVERY DETAILS MODAL
+           ===================================================== */
+
+        .delivery-details-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.55);
+            box-sizing: border-box;
+        }
+
+        .delivery-details-content {
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-sizing: border-box;
+        }
+
+        .delivery-details-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .delivery-details-header h2 {
+            margin: 0;
+            color: #222222;
+            font-size: 22px;
+        }
+
+        .delivery-details-close {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: #555555;
+            font-size: 24px;
+            line-height: 32px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .delivery-details-close:hover {
+            background: #f0f0f0;
+            color: #111111;
+        }
+
+        .delivery-details-body {
+            border-top: 1px dashed #cccccc;
+        }
+
+        .delivery-detail-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 11px 0;
+            border-bottom: 1px solid #eeeeee;
+            font-size: 13px;
+        }
+
+        .delivery-detail-row span {
+            flex: 0 0 130px;
+            color: #777777;
+        }
+
+        .delivery-detail-row strong {
+            flex: 1;
+            color: #222222;
+            text-align: right;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 700px) {
+
+            .delivery-management-page {
+                padding: 18px;
+            }
+
+            .delivery-management-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .delivery-management-header h1 {
+                font-size: 24px;
+            }
+
+            .delivery-details-content {
+                padding: 18px;
+            }
+
+            .delivery-detail-row {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .delivery-detail-row span {
+                flex-basis: auto;
+            }
+
+            .delivery-detail-row strong {
+                text-align: left;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         CSRF TOKEN
+         ===================================================== -->
+
+    <form
+        id="csrfForm"
+        style="display: none;"
+    >
+
+        {% csrf_token %}
+
+    </form>
+
+
+    <div class="delivery-management-page">
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <div class="delivery-management-header">
+
+            <div>
+
+                <h1>
+                    Customer Deliveries
+                </h1>
+
+                <p>
+                    Manage and monitor customer delivery orders.
+                </p>
+
+            </div>
+
+
+            <a
+                href="{% url 'sales_pos' %}"
+                class="delivery-back-button"
+            >
+                ← Back to POS
+            </a>
+
+        </div>
+
+
+        <!-- =================================================
+             DELIVERY TABLE
+             ================================================= -->
+
+        <div class="delivery-management-card">
+
+
+            {% if deliveries %}
+
+
+                <div class="delivery-table-wrapper">
+
+
+                    <table class="delivery-table">
+
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Transaction
+                                </th>
+
+                                <th>
+                                    Customer
+                                </th>
+
+                                <th>
+                                    Contact
+                                </th>
+
+                                <th>
+                                    Delivery Date
+                                </th>
+
+                                <th>
+                                    Delivery Time
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+
+                                {% if request.user.groups.all.0.name == "Admin" %}
+
+                                    <th>
+                                        Change Status
+                                    </th>
+
+                                {% endif %}
+
+
+                                <th>
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                            {% for delivery in deliveries %}
+
+
+                                <tr
+                                    id="delivery-row-{{ delivery.id }}"
+                                >
+
+
+                                    <td>
+
+                                        <strong>
+                                            {{ delivery.sale.transactionID }}
+                                        </strong>
+
+                                    </td>
+
+
+                                    <td>
+                                        {{ delivery.customer.full_name }}
+                                    </td>
+
+
+                                    <td>
+                                        {{ delivery.contact_number }}
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if delivery.preferred_delivery_date %}
+
+                                            {{ delivery.preferred_delivery_date|date:"M d, Y" }}
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if delivery.preferred_delivery_time %}
+
+                                            {{ delivery.preferred_delivery_time|time:"g:i A" }}
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span
+                                            class="delivery-status"
+                                            id="status-badge-{{ delivery.id }}"
+                                        >
+
+                                            {{ delivery.get_delivery_status_display }}
+
+                                        </span>
+
+                                    </td>
+
+
+                                    {% if request.user.groups.all.0.name == "Admin" %}
+
+                                        <td>
+
+                                            <div class="delivery-status-control">
+
+
+                                                <select
+                                                    class="delivery-status-select"
+                                                    id="status-select-{{ delivery.id }}"
+                                                >
+
+                                                    <option
+                                                        value="Scheduled"
+                                                        {% if delivery.delivery_status == "Scheduled" %}
+                                                            selected
+                                                        {% endif %}
+                                                    >
+                                                        Scheduled
+                                                    </option>
+
+
+                                                    <option
+                                                        value="Preparing"
+                                                        {% if delivery.delivery_status == "Preparing" %}
+                                                            selected
+                                                        {% endif %}
+                                                    >
+                                                        Preparing
+                                                    </option>
+
+
+                                                    <option
+                                                        value="Out for Delivery"
+                                                        {% if delivery.delivery_status == "Out for Delivery" %}
+                                                            selected
+                                                        {% endif %}
+                                                    >
+                                                        Out for Delivery
+                                                    </option>
+
+
+                                                    <option
+                                                        value="Delivered"
+                                                        {% if delivery.delivery_status == "Delivered" %}
+                                                            selected
+                                                        {% endif %}
+                                                    >
+                                                        Delivered
+                                                    </option>
+
+
+                                                    <option
+                                                        value="Cancelled"
+                                                        {% if delivery.delivery_status == "Cancelled" %}
+                                                            selected
+                                                        {% endif %}
+                                                    >
+                                                        Cancelled
+                                                    </option>
+
+                                                </select>
+
+
+                                                <button
+                                                    type="button"
+                                                    class="delivery-save-status-button"
+                                                    data-delivery-id="{{ delivery.id }}"
+                                                >
+                                                    Save
+                                                </button>
+
+
+                                            </div>
+
+                                        </td>
+
+                                    {% endif %}
+
+
+                                    <td>
+
+                                        <button
+                                            type="button"
+                                            class="delivery-view-button"
+                                            data-transaction="{{ delivery.sale.transactionID|escape }}"
+                                            data-customer="{{ delivery.customer.full_name|escape }}"
+                                            data-contact="{{ delivery.contact_number|escape }}"
+                                            data-address="{{ delivery.delivery_address|escape }}"
+                                            data-date="{% if delivery.preferred_delivery_date %}{{ delivery.preferred_delivery_date|date:'M d, Y' }}{% else %}—{% endif %}"
+                                            data-time="{% if delivery.preferred_delivery_time %}{{ delivery.preferred_delivery_time|time:'g:i A' }}{% else %}—{% endif %}"
+                                            data-notes="{{ delivery.delivery_notes|default:'—'|escape }}"
+                                            data-status="{{ delivery.get_delivery_status_display|escape }}"
+                                            aria-label="View delivery information"
+                                            title="View delivery information"
+                                        >
+
+                                            <img
+                                                src="{% static 'icons/view.svg' %}"
+                                                alt="View"
+                                            >
+
+                                        </button>
+
+                                    </td>
+
+
+                                </tr>
+
+
+                            {% endfor %}
+
+
+                        </tbody>
+
+
+                    </table>
+
+
+                </div>
+
+
+            {% else %}
+
+
+                <div class="delivery-empty-state">
+
+                    <div class="delivery-empty-icon">
+                        🚚
+                    </div>
+
+                    <h2>
+                        No Customer Deliveries
+                    </h2>
+
+                    <p>
+                        Customer delivery orders created through the POS will appear here.
+                    </p>
+
+                    <a
+                        href="{% url 'sales_pos' %}"
+                        class="delivery-empty-button"
+                    >
+                        Go to POS
+                    </a>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         STATUS MESSAGE
+         ===================================================== -->
+
+    <div
+        id="deliveryStatusMessage"
+        class="delivery-status-message"
+    >
+    </div>
+
+
+    <!-- =====================================================
+         DELIVERY DETAILS MODAL
+         ===================================================== -->
+
+    <div
+        id="deliveryDetailsModal"
+        class="delivery-details-modal"
+    >
+
+
+        <div class="delivery-details-content">
+
+
+            <div class="delivery-details-header">
+
+                <h2>
+                    Delivery Details
+                </h2>
+
+
+                <button
+                    type="button"
+                    id="closeDeliveryDetails"
+                    class="delivery-details-close"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <div class="delivery-details-body">
+
+
+                <div class="delivery-detail-row">
+
+                    <span>
+                        Transaction
+                    </span>
+
+                    <strong id="detailTransaction">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="delivery-detail-row">
+
+                    <span>
+                        Customer
+                    </span>
+
+                    <strong id="detailCustomer">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="delivery-detail-row">
+
+                    <span>
+                        Contact
+                    </span>
+
+                    <strong id="detailContact">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="delivery-detail-row">
+
+                    <span>
+                        Address
+                    </span>
+
+                    <strong id="detailAddress">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="delivery-detail-row">
+
+                    <span>
+                        Delivery Date
+                    </span>
+
+                    <strong id="detailDate">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="delivery-detail-row">
+
+                    <span>
+                        Delivery Time
+                    </span>
+
+                    <strong id="detailTime">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="delivery-detail-row">
+
+                    <span>
+                        Notes
+                    </span>
+
+                    <strong id="detailNotes">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="delivery-detail-row">
+
+                    <span>
+                        Status
+                    </span>
+
+                    <strong id="detailStatus">
+                        —
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+         ===================================================== -->
+
+    <script>
+
+
+        /* =====================================================
+           CSRF TOKEN
+           ===================================================== */
+
+        const csrfInput =
+            document.querySelector(
+                '#csrfForm input[name="csrfmiddlewaretoken"]'
+            );
+
+
+        const csrftoken =
+            csrfInput
+                ? csrfInput.value
+                : '';
+
+
+        /* =====================================================
+           STATUS MESSAGE
+           ===================================================== */
+
+        function showDeliveryMessage(message) {
+
+            const messageBox =
+                document.getElementById(
+                    'deliveryStatusMessage'
+                );
+
+
+            if (!messageBox) {
+                return;
+            }
+
+
+            messageBox.textContent =
+                message;
+
+
+            messageBox.classList.add(
+                'show'
+            );
+
+
+            setTimeout(
+                function() {
+
+                    messageBox.classList.remove(
+                        'show'
+                    );
+
+                },
+                2500
+            );
+
+        }
+
+
+        /* =====================================================
+           UPDATE DELIVERY STATUS
+           ===================================================== */
+
+        const saveStatusButtons =
+            document.querySelectorAll(
+                '.delivery-save-status-button'
+            );
+
+
+        saveStatusButtons.forEach(
+            function(button) {
+
+                button.addEventListener(
+                    'click',
+                    function() {
+
+
+                        const deliveryId =
+                            button.dataset.deliveryId;
+
+
+                        const statusSelect =
+                            document.getElementById(
+                                'status-select-' +
+                                deliveryId
+                            );
+
+
+                        const statusBadge =
+                            document.getElementById(
+                                'status-badge-' +
+                                deliveryId
+                            );
+
+
+                        if (!statusSelect) {
+                            return;
+                        }
+
+
+                        const newStatus =
+                            statusSelect.value;
+
+
+                        button.disabled =
+                            true;
+
+
+                        button.textContent =
+                            'Saving...';
+
+
+                        const formData =
+                            new FormData();
+
+
+                        formData.append(
+                            'delivery_status',
+                            newStatus
+                        );
+
+
+                        const updateUrl =
+                            '{% url "update_delivery_status" 0 %}'
+                                .replace(
+                                    '/0/',
+                                    '/' +
+                                    deliveryId +
+                                    '/'
+                                );
+
+
+                        fetch(
+                            updateUrl,
+                            {
+                                method: 'POST',
+
+                                headers: {
+
+                                    'X-CSRFToken':
+                                        csrftoken,
+
+                                    'X-Requested-With':
+                                        'XMLHttpRequest'
+
+                                },
+
+                                body: formData
+
+                            }
+                        )
+
+
+                        .then(
+                            function(response) {
+
+                                if (!response.ok) {
+
+                                    return response.text()
+
+                                        .then(
+                                            function() {
+
+                                                throw new Error(
+                                                    'Server rejected the status update.'
+                                                );
+
+                                            }
+                                        );
+
+                                }
+
+
+                                return response.json();
+
+                            }
+                        )
+
+
+                        .then(
+                            function(data) {
+
+                                if (!data.success) {
+
+                                    throw new Error(
+                                        data.error ||
+                                        'Unable to update delivery status.'
+                                    );
+
+                                }
+
+
+                                if (statusBadge) {
+
+                                    statusBadge.textContent =
+                                        data.status_display;
+
+                                }
+
+
+                                const row =
+                                    document.getElementById(
+                                        'delivery-row-' +
+                                        deliveryId
+                                    );
+
+
+                                if (row) {
+
+                                    const viewButton =
+                                        row.querySelector(
+                                            '.delivery-view-button'
+                                        );
+
+
+                                    if (viewButton) {
+
+                                        viewButton.dataset.status =
+                                            data.status_display;
+
+                                    }
+
+                                }
+
+
+                                showDeliveryMessage(
+                                    'Delivery status updated successfully.'
+                                );
+
+                            }
+                        )
+
+
+                        .catch(
+                            function(error) {
+
+                                console.error(
+                                    error
+                                );
+
+
+                                showDeliveryMessage(
+                                    error.message ||
+                                    'Unable to update delivery status.'
+                                );
+
+                            }
+                        )
+
+
+                        .finally(
+                            function() {
+
+                                button.disabled =
+                                    false;
+
+                                button.textContent =
+                                    'Save';
+
+                            }
+                        );
+
+
+                    }
+                );
+
+            }
+        );
+
+
+        /* =====================================================
+           DELIVERY DETAILS MODAL
+           ===================================================== */
+
+        const deliveryButtons =
+            document.querySelectorAll(
+                '.delivery-view-button'
+            );
+
+
+        const deliveryDetailsModal =
+            document.getElementById(
+                'deliveryDetailsModal'
+            );
+
+
+        const closeDeliveryDetails =
+            document.getElementById(
+                'closeDeliveryDetails'
+            );
+
+
+        const detailTransaction =
+            document.getElementById(
+                'detailTransaction'
+            );
+
+
+        const detailCustomer =
+            document.getElementById(
+                'detailCustomer'
+            );
+
+
+        const detailContact =
+            document.getElementById(
+                'detailContact'
+            );
+
+
+        const detailAddress =
+            document.getElementById(
+                'detailAddress'
+            );
+
+
+        const detailDate =
+            document.getElementById(
+                'detailDate'
+            );
+
+
+        const detailTime =
+            document.getElementById(
+                'detailTime'
+            );
+
+
+        const detailNotes =
+            document.getElementById(
+                'detailNotes'
+            );
+
+
+        const detailStatus =
+            document.getElementById(
+                'detailStatus'
+            );
+
+
+        deliveryButtons.forEach(
+            function(button) {
+
+                button.addEventListener(
+                    'click',
+                    function() {
+
+
+                        detailTransaction.textContent =
+                            button.dataset.transaction ||
+                            '—';
+
+
+                        detailCustomer.textContent =
+                            button.dataset.customer ||
+                            '—';
+
+
+                        detailContact.textContent =
+                            button.dataset.contact ||
+                            '—';
+
+
+                        detailAddress.textContent =
+                            button.dataset.address ||
+                            '—';
+
+
+                        detailDate.textContent =
+                            button.dataset.date ||
+                            '—';
+
+
+                        detailTime.textContent =
+                            button.dataset.time ||
+                            '—';
+
+
+                        detailNotes.textContent =
+                            button.dataset.notes ||
+                            '—';
+
+
+                        detailStatus.textContent =
+                            button.dataset.status ||
+                            '—';
+
+
+                        deliveryDetailsModal.style.display =
+                            'flex';
+
+                    }
+                );
+
+            }
+        );
+
+
+        /* =====================================================
+           CLOSE DETAILS MODAL
+           ===================================================== */
+
+        closeDeliveryDetails.addEventListener(
+            'click',
+            function() {
+
+                deliveryDetailsModal.style.display =
+                    'none';
+
+            }
+        );
+
+
+        window.addEventListener(
+            'click',
+            function(event) {
+
+                if (
+                    event.target ===
+                    deliveryDetailsModal
+                ) {
+
+                    deliveryDetailsModal.style.display =
+                        'none';
+
+                }
+
+            }
+        );
+
+
+    </script>
+
+
+</body>
+
+</html>

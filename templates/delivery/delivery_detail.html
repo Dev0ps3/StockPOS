@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Purchase Order Delivery Details</h1>
+
+<hr>
+
+<div class="po-info">
+
+    <p>
+        <strong>PO Number:</strong>
+        {{ purchase_order.purchase_orderID }}
+    </p>
+
+    <p>
+        <strong>Supplier:</strong>
+        {{ purchase_order.supplier.supplier_name }}
+    </p>
+
+    <p>
+        <strong>Order Date:</strong>
+        {{ purchase_order.order_date|date:"M d, Y, g:i a" }}
+    </p>
+
+</div>
+
+<hr>
+
+<h2>Ordered Products</h2>
+
+<table class="delivery-detail-table">
+
+    <thead>
+
+        <tr>
+            <th>Product</th>
+            <th>Ordered</th>
+            <th>Delivered</th>
+            <th>Remaining</th>
+            <th>Delivery Status</th>
+            <th>Action</th>
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+        {% for item in items %}
+
+        <tr>
+
+            <!-- PRODUCT -->
+
+            <td>
+                {{ item.product.product_name }}
+            </td>
+
+
+            <!-- ORDERED QUANTITY -->
+
+            <td>
+                {{ item.quantity }}
+            </td>
+
+
+            <!-- DELIVERED QUANTITY -->
+
+            <td>
+                {{ item.delivered_quantity }}
+            </td>
+
+
+            <!-- REMAINING QUANTITY -->
+
+            <td>
+                {{ item.remaining_quantity }}
+            </td>
+
+
+            <!-- STATUS -->
+
+            <td>
+
+                {% if item.delivery_status == "Pending" %}
+
+                    <span class="badge badge-pending">
+                        Pending
+                    </span>
+
+                {% elif item.delivery_status == "Partial" %}
+
+                    <span class="badge badge-approved">
+                        Partial
+                    </span>
+
+                {% elif item.delivery_status == "Delivered" %}
+
+                    <span class="badge badge-received">
+                        Delivered
+                    </span>
+
+                {% elif item.delivery_status == "Cancelled" %}
+
+                    <span class="badge badge-cancelled">
+                        Cancelled
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+
+            <!-- ACTION -->
+
+            <td>
+
+                {% if item.delivery_status != "Delivered" %}
+
+                    <form
+                        method="POST"
+                        action="{% url 'update_delivery_status' item.id %}"
+                        class="delivery-action-form"
+                    >
+
+                        {% csrf_token %}
+
+                        <select name="delivery_status">
+
+                            <option
+                                value="Pending"
+                                {% if item.delivery_status == "Pending" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Pending
+                            </option>
+
+                            <option
+                                value="Partial"
+                                {% if item.delivery_status == "Partial" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Partial
+                            </option>
+
+                            <option
+                                value="Delivered"
+                                {% if item.delivery_status == "Delivered" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Delivered
+                            </option>
+
+                            <option
+                                value="Cancelled"
+                                {% if item.delivery_status == "Cancelled" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Cancelled
+                            </option>
+
+                        </select>
+
+
+                        <!-- PARTIAL DELIVERY INPUT -->
+
+                        {% if item.delivery_status == "Partial" %}
+
+                            <input
+                                type="number"
+                                name="delivered_quantity"
+                                min="{{ item.delivered_quantity }}"
+                                max="{{ item.quantity }}"
+                                value="{{ item.delivered_quantity }}"
+                                required
+                            >
+
+                        {% endif %}
+
+
+                        <button type="submit">
+                            Update
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <strong>Completed</strong>
+
+                {% endif %}
+
+            </td>
+
+        </tr>
+
+
+        {% empty %}
+
+        <tr>
+
+            <td colspan="6">
+                No products found for this purchase order.
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<br>
+
+<a
+    href="{% url 'delivery_list' %}"
+    class="btn btn-edit"
+>
+    ← Back to Delivery
+</a>
+
+{% endblock %}

@@ -1,0 +1,1696 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .delivery-page {
+        padding: 28px 32px 40px;
+        color: #1f2937;
+    }
+
+    /* =========================
+       HEADER CARD
+    ========================= */
+
+    .delivery-header-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .delivery-header-card h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .delivery-header-card p {
+        margin: 6px 0 0;
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+
+    /* =========================
+       SUMMARY CARDS
+    ========================= */
+
+    .delivery-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .delivery-summary-card {
+        position: relative;
+        overflow: hidden;
+
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+
+        padding: 18px 20px 18px 23px;
+
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    .delivery-summary-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #17365d;
+    }
+
+    .delivery-summary-card:nth-child(2)::before {
+        background: #d97706;
+    }
+
+    .delivery-summary-card:nth-child(3)::before {
+        background: #2563eb;
+    }
+
+    .delivery-summary-card:nth-child(4)::before {
+        background: #059669;
+    }
+
+    .delivery-summary-card:nth-child(5)::before {
+        background: #dc2626;
+    }
+
+    .delivery-summary-card:hover {
+        transform: translateY(-3px);
+        border-color: #d1d5db;
+        box-shadow: 0 7px 18px rgba(15, 23, 42, 0.09);
+    }
+
+    .delivery-summary-label {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 8px;
+    }
+
+    .delivery-summary-value {
+        font-size: 25px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+
+    /* =========================
+       MAIN TABLE CARD
+    ========================= */
+
+    .delivery-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+
+    /* =========================
+       TOOLBAR
+    ========================= */
+
+    .delivery-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 20px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .delivery-search {
+        flex: 1;
+        max-width: 420px;
+        position: relative;
+    }
+
+    .delivery-search input {
+        width: 100%;
+        height: 40px;
+        box-sizing: border-box;
+        padding: 0 14px 0 40px;
+
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+
+        font-size: 14px;
+        outline: none;
+
+        background: #ffffff;
+        color: #111827;
+    }
+
+    .delivery-search input:focus {
+        border-color: #17365d;
+        box-shadow: 0 0 0 3px rgba(23, 54, 93, 0.08);
+    }
+
+    .delivery-search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+
+        width: 17px;
+        height: 17px;
+
+        color: #6b7280;
+        pointer-events: none;
+    }
+
+    .delivery-filter {
+        height: 40px;
+        min-width: 170px;
+
+        padding: 0 12px;
+
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+
+        background: #ffffff;
+        color: #374151;
+
+        font-size: 14px;
+        outline: none;
+        cursor: pointer;
+    }
+
+
+    /* =========================
+       TABLE
+    ========================= */
+
+    .delivery-table-wrapper {
+        max-height: 520px;
+        overflow-y: auto;
+        overflow-x: auto;
+    }
+
+    .delivery-table {
+        width: 100%;
+        min-width: 680px;
+        border-collapse: collapse;
+    }
+
+    .delivery-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+
+        background: #17365d;
+        color: #ffffff;
+
+        padding: 13px 16px;
+
+        text-align: left;
+
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+
+        white-space: nowrap;
+    }
+
+    .delivery-table tbody td {
+        padding: 15px 16px;
+
+        border-bottom: 1px solid #eef0f3;
+
+        font-size: 13px;
+        color: #374151;
+
+        vertical-align: middle;
+    }
+
+    .delivery-table tbody tr {
+        transition: background 0.15s ease;
+    }
+
+    .delivery-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .delivery-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .po-reference {
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .delivery-schedule {
+        white-space: nowrap;
+        color: #4b5563;
+    }
+
+
+    /* =========================
+       STATUS BADGES
+    ========================= */
+
+    .delivery-status {
+        display: inline-flex;
+        align-items: center;
+
+        padding: 5px 10px;
+
+        border-radius: 999px;
+
+        font-size: 11px;
+        font-weight: 600;
+
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .status-partial {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .status-delivered {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .status-cancelled {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+
+    /* =========================
+       SVG ACTION
+    ========================= */
+
+    .delivery-action {
+        display: inline-flex;
+
+        align-items: center;
+        justify-content: center;
+
+        width: 34px;
+        height: 34px;
+
+        border: none;
+        border-radius: 7px;
+
+        background: transparent;
+
+        color: #17365d;
+
+        cursor: pointer;
+
+        transition:
+            background 0.2s ease,
+            color 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .delivery-action:hover {
+        background: #eef3f8;
+        color: #102943;
+        transform: translateY(-1px);
+    }
+
+    .delivery-action svg {
+        display: block !important;
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px !important;
+        min-height: 18px !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        stroke: #17365d !important;
+        fill: none !important;
+    }
+
+
+    /* =========================
+       DELIVERY MODAL
+    ========================= */
+
+    .delivery-modal {
+        position: fixed;
+        inset: 0;
+
+        z-index: 9999;
+
+        display: none;
+
+        align-items: center;
+        justify-content: center;
+
+        padding: 24px;
+
+        background: rgba(15, 23, 42, 0.52);
+
+        backdrop-filter: blur(2px);
+    }
+
+    .delivery-modal.active {
+        display: flex;
+    }
+
+    .delivery-modal-box {
+        width: min(920px, 100%);
+        max-height: 88vh;
+
+        display: flex;
+        flex-direction: column;
+
+        background: #ffffff;
+
+        border-radius: 16px;
+
+        box-shadow:
+            0 20px 55px rgba(15, 23, 42, 0.22);
+
+        overflow: hidden;
+
+        animation: deliveryModalIn 0.22s ease;
+    }
+
+    @keyframes deliveryModalIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.985);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+
+    /* =========================
+       MODAL HEADER
+    ========================= */
+
+    .delivery-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        padding: 20px 22px;
+
+        background: #17365d;
+        color: #ffffff;
+    }
+
+    .delivery-modal-title h2 {
+        margin: 0;
+
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .delivery-modal-title p {
+        margin: 4px 0 0;
+
+        font-size: 12px;
+        color: #dbe7f5;
+    }
+
+    .delivery-modal-close {
+        display: inline-flex;
+
+        align-items: center;
+        justify-content: center;
+
+        width: 34px;
+        height: 34px;
+
+        border: none;
+        border-radius: 7px;
+
+        background: rgba(255, 255, 255, 0.10);
+
+        color: #ffffff;
+
+        cursor: pointer;
+
+        transition: background 0.2s ease;
+    }
+
+    .delivery-modal-close:hover {
+        background: rgba(255, 255, 255, 0.20);
+    }
+
+    .delivery-modal-close svg {
+        display: block !important;
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px !important;
+        min-height: 18px !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        stroke: #ffffff !important;
+        fill: none !important;
+    }
+
+
+    /* =========================
+       MODAL BODY
+    ========================= */
+
+    .delivery-modal-body {
+        padding: 22px;
+        overflow-y: auto;
+    }
+
+
+    /* =========================
+       PO INFORMATION
+    ========================= */
+
+    .delivery-info-grid {
+        display: grid;
+
+        grid-template-columns: repeat(3, 1fr);
+
+        gap: 12px;
+
+        margin-bottom: 22px;
+    }
+
+    .delivery-info-item {
+        padding: 14px 15px;
+
+        background: #f8fafc;
+
+        border: 1px solid #e5e7eb;
+
+        border-radius: 10px;
+    }
+
+    .delivery-info-label {
+        display: block;
+
+        margin-bottom: 5px;
+
+        font-size: 11px;
+
+        color: #6b7280;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.04em;
+    }
+
+    .delivery-info-value {
+        display: block;
+
+        font-size: 14px;
+
+        font-weight: 600;
+
+        color: #111827;
+    }
+
+
+    /* =========================
+       PRODUCTS
+    ========================= */
+
+    .delivery-products-title {
+        margin: 0 0 12px;
+
+        font-size: 15px;
+
+        font-weight: 700;
+
+        color: #111827;
+    }
+
+    .delivery-products-wrapper {
+        border: 1px solid #e5e7eb;
+
+        border-radius: 10px;
+
+        overflow: hidden;
+        overflow-x: auto;
+    }
+
+    .delivery-products-table {
+        width: 100%;
+        min-width: 700px;
+
+        border-collapse: collapse;
+    }
+
+    .delivery-products-table th {
+        background: #f1f5f9;
+
+        padding: 11px 13px;
+
+        text-align: left;
+
+        font-size: 11px;
+
+        font-weight: 700;
+
+        color: #475569;
+
+        white-space: nowrap;
+    }
+
+    .delivery-products-table td {
+        padding: 12px 13px;
+
+        border-top: 1px solid #eef0f3;
+
+        font-size: 12px;
+
+        color: #374151;
+
+        vertical-align: middle;
+    }
+
+    .delivery-product-name {
+        font-weight: 600;
+        color: #111827;
+    }
+
+
+    /* =========================
+       UPDATE FORM
+    ========================= */
+
+    .delivery-update-form {
+        display: flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        flex-wrap: wrap;
+    }
+
+    .delivery-update-form select,
+    .delivery-update-form input {
+        height: 32px;
+
+        padding: 0 8px;
+
+        border: 1px solid #d1d5db;
+
+        border-radius: 6px;
+
+        background: #ffffff;
+
+        color: #374151;
+
+        font-size: 11px;
+
+        outline: none;
+    }
+
+    .delivery-update-form select:focus,
+    .delivery-update-form input:focus {
+        border-color: #17365d;
+    }
+
+    .delivery-update-button {
+        height: 32px;
+
+        padding: 0 11px;
+
+        border: none;
+
+        border-radius: 6px;
+
+        background: #17365d;
+
+        color: #ffffff;
+
+        font-size: 11px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+    }
+
+    .delivery-update-button:hover {
+        background: #102943;
+    }
+
+    .delivery-completed {
+        font-size: 11px;
+
+        font-weight: 600;
+
+        color: #047857;
+    }
+
+
+    /* =========================
+       MODAL FOOTER
+    ========================= */
+
+    .delivery-modal-footer {
+        display: flex;
+
+        justify-content: flex-end;
+
+        padding: 15px 22px;
+
+        border-top: 1px solid #e5e7eb;
+
+        background: #fafafa;
+    }
+
+    .delivery-modal-footer button {
+        height: 36px;
+
+        padding: 0 15px;
+
+        border: 1px solid #d1d5db;
+
+        border-radius: 7px;
+
+        background: #ffffff;
+
+        color: #374151;
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+    }
+
+    .delivery-modal-footer button:hover {
+        background: #f3f4f6;
+        border-color: #9ca3af;
+    }
+
+
+    /* =========================
+       EMPTY STATE
+    ========================= */
+
+    .delivery-empty {
+        text-align: center !important;
+
+        padding: 42px 20px !important;
+
+        color: #9ca3af !important;
+    }
+
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 1100px) {
+
+        .delivery-summary-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+    }
+
+    @media (max-width: 850px) {
+
+        .delivery-info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+    }
+
+    @media (max-width: 700px) {
+
+        .delivery-page {
+            padding: 20px 16px 30px;
+        }
+
+        .delivery-summary-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .delivery-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .delivery-search {
+            max-width: none;
+        }
+
+        .delivery-filter {
+            width: 100%;
+        }
+
+        .delivery-modal {
+            padding: 12px;
+        }
+
+        .delivery-modal-box {
+            max-height: 94vh;
+        }
+
+        .delivery-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+</style>
+
+
+<div class="delivery-page">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="delivery-header-card">
+
+        <h1>Deliveries</h1>
+
+        <p>
+            View purchase orders and monitor their deliveries.
+        </p>
+
+    </div>
+
+
+    <!-- =========================
+         SUMMARY CARDS
+    ========================= -->
+
+    <div class="delivery-summary-grid">
+
+        <div class="delivery-summary-card">
+
+            <div class="delivery-summary-label">
+                Total Deliveries
+            </div>
+
+            <div
+                class="delivery-summary-value"
+                id="totalDeliveries"
+            >
+                {{ purchase_orders|length }}
+            </div>
+
+        </div>
+
+
+        <div class="delivery-summary-card">
+
+            <div class="delivery-summary-label">
+                Pending
+            </div>
+
+            <div
+                class="delivery-summary-value"
+                id="pendingDeliveries"
+            >
+                0
+            </div>
+
+        </div>
+
+
+        <div class="delivery-summary-card">
+
+            <div class="delivery-summary-label">
+                Partial
+            </div>
+
+            <div
+                class="delivery-summary-value"
+                id="partialDeliveries"
+            >
+                0
+            </div>
+
+        </div>
+
+
+        <div class="delivery-summary-card">
+
+            <div class="delivery-summary-label">
+                Delivered
+            </div>
+
+            <div
+                class="delivery-summary-value"
+                id="deliveredDeliveries"
+            >
+                0
+            </div>
+
+        </div>
+
+
+        <div class="delivery-summary-card">
+
+            <div class="delivery-summary-label">
+                Cancelled
+            </div>
+
+            <div
+                class="delivery-summary-value"
+                id="cancelledDeliveries"
+            >
+                0
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         TABLE CARD
+    ========================= -->
+
+    <div class="delivery-card">
+
+        <div class="delivery-toolbar">
+
+            <div class="delivery-search">
+
+                <svg
+                    class="delivery-search-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <circle cx="11" cy="11" r="7"></circle>
+
+                    <line
+                        x1="16.65"
+                        y1="16.65"
+                        x2="21"
+                        y2="21"
+                    ></line>
+                </svg>
+
+                <input
+                    type="text"
+                    id="deliverySearch"
+                    placeholder="Search purchase order..."
+                >
+
+            </div>
+
+
+            <select
+                id="deliveryStatusFilter"
+                class="delivery-filter"
+            >
+
+                <option value="all">
+                    All Statuses
+                </option>
+
+                <option value="Pending">
+                    Pending
+                </option>
+
+                <option value="Partial">
+                    Partial
+                </option>
+
+                <option value="Delivered">
+                    Delivered
+                </option>
+
+                <option value="Cancelled">
+                    Cancelled
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- =========================
+             TABLE ONLY
+        ========================= -->
+
+        <div class="delivery-table-wrapper">
+
+            <table class="delivery-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            PO Reference
+                        </th>
+
+                        <th>
+                            Order Date
+                        </th>
+
+                        <th>
+                            Delivery Status
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="deliveryTableBody">
+
+                    {% for purchase_order in purchase_orders %}
+
+                    <tr
+                        class="delivery-row"
+                        data-status="{{ purchase_order.delivery_status }}"
+                    >
+
+                        <td>
+
+                            <span class="po-reference">
+                                {{ purchase_order.purchase_orderID }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="delivery-schedule">
+                                {{ purchase_order.order_date|date:"M d, Y" }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if purchase_order.delivery_status == "Pending" %}
+
+                                <span class="delivery-status status-pending">
+                                    Pending
+                                </span>
+
+                            {% elif purchase_order.delivery_status == "Partial" %}
+
+                                <span class="delivery-status status-partial">
+                                    Partial
+                                </span>
+
+                            {% elif purchase_order.delivery_status == "Delivered" %}
+
+                                <span class="delivery-status status-delivered">
+                                    Delivered
+                                </span>
+
+                            {% elif purchase_order.delivery_status == "Cancelled" %}
+
+                                <span class="delivery-status status-cancelled">
+                                    Cancelled
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <button
+                                type="button"
+                                class="delivery-action"
+                                title="View delivery details"
+                                aria-label="View delivery details"
+                                onclick="openDeliveryModal('deliveryModal{{ purchase_order.id }}')"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 24 24"
+                                    width="18"
+                                    height="18"
+                                    fill="none"
+                                    stroke="#17365d"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    style="
+                                        display:block;
+                                        width:18px !important;
+                                        height:18px !important;
+                                        min-width:18px !important;
+                                        min-height:18px !important;
+                                        opacity:1 !important;
+                                        visibility:visible !important;
+                                        color:#17365d !important;
+                                        stroke:#17365d !important;
+                                        fill:none !important;
+                                    "
+                                >
+                                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path>
+                                    <circle cx="12" cy="12" r="2.5"></circle>
+                                </svg>
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="4"
+                            class="delivery-empty"
+                        >
+                            No deliveries found.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MODALS ARE OUTSIDE THE TABLE
+         THIS IS IMPORTANT — DO NOT MOVE THEM INTO <tbody>
+    ====================================================== -->
+
+    {% for purchase_order in purchase_orders %}
+
+    <div
+        class="delivery-modal"
+        id="deliveryModal{{ purchase_order.id }}"
+        onclick="closeDeliveryModalOutside(event, 'deliveryModal{{ purchase_order.id }}')"
+    >
+
+        <div
+            class="delivery-modal-box"
+            onclick="event.stopPropagation()"
+        >
+
+
+            <!-- MODAL HEADER -->
+
+            <div class="delivery-modal-header">
+
+                <div class="delivery-modal-title">
+
+                    <h2>
+                        Purchase Order Delivery Details
+                    </h2>
+
+                    <p>
+                        Review products and delivery progress.
+                    </p>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="delivery-modal-close"
+                    onclick="closeDeliveryModal('deliveryModal{{ purchase_order.id }}')"
+                    aria-label="Close delivery details"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        stroke="#ffffff"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        style="
+                            display:block;
+                            width:18px !important;
+                            height:18px !important;
+                            min-width:18px !important;
+                            min-height:18px !important;
+                            opacity:1 !important;
+                            visibility:visible !important;
+                            color:#ffffff !important;
+                            stroke:#ffffff !important;
+                            fill:none !important;
+                        "
+                    >
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+
+            </div>
+
+
+            <!-- MODAL BODY -->
+
+            <div class="delivery-modal-body">
+
+
+                <!-- PO INFORMATION -->
+
+                <div class="delivery-info-grid">
+
+
+                    <div class="delivery-info-item">
+
+                        <span class="delivery-info-label">
+                            PO Number
+                        </span>
+
+                        <span class="delivery-info-value">
+                            {{ purchase_order.purchase_orderID }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="delivery-info-item">
+
+                        <span class="delivery-info-label">
+                            Supplier
+                        </span>
+
+                        <span class="delivery-info-value">
+                            {{ purchase_order.supplier.supplier_name }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="delivery-info-item">
+
+                        <span class="delivery-info-label">
+                            Order Date
+                        </span>
+
+                        <span class="delivery-info-value">
+                            {{ purchase_order.order_date|date:"M d, Y, g:i a" }}
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- PRODUCTS -->
+
+                <h3 class="delivery-products-title">
+                    Ordered Products
+                </h3>
+
+
+                <div class="delivery-products-wrapper">
+
+                    <table class="delivery-products-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Ordered
+                                </th>
+
+                                <th>
+                                    Delivered
+                                </th>
+
+                                <th>
+                                    Remaining
+                                </th>
+
+                                <th>
+                                    Delivery Status
+                                </th>
+
+                                <th>
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for item in purchase_order.items.all %}
+
+                            <tr>
+
+                                <td>
+
+                                    <span class="delivery-product-name">
+                                        {{ item.product.product_name }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+                                    {{ item.quantity }}
+                                </td>
+
+
+                                <td>
+                                    {{ item.delivered_quantity }}
+                                </td>
+
+
+                                <td>
+                                    {{ item.remaining_quantity }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if item.delivery_status == "Pending" %}
+
+                                        <span class="delivery-status status-pending">
+                                            Pending
+                                        </span>
+
+                                    {% elif item.delivery_status == "Partial" %}
+
+                                        <span class="delivery-status status-partial">
+                                            Partial
+                                        </span>
+
+                                    {% elif item.delivery_status == "Delivered" %}
+
+                                        <span class="delivery-status status-delivered">
+                                            Delivered
+                                        </span>
+
+                                    {% elif item.delivery_status == "Cancelled" %}
+
+                                        <span class="delivery-status status-cancelled">
+                                            Cancelled
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if item.delivery_status != "Delivered" %}
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'update_delivery_status' item.id %}"
+                                        class="delivery-update-form"
+                                    >
+
+                                        {% csrf_token %}
+
+
+                                        <select name="delivery_status">
+
+                                            <option
+                                                value="Pending"
+                                                {% if item.delivery_status == "Pending" %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                Pending
+                                            </option>
+
+
+                                            <option
+                                                value="Partial"
+                                                {% if item.delivery_status == "Partial" %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                Partial
+                                            </option>
+
+
+                                            <option
+                                                value="Delivered"
+                                                {% if item.delivery_status == "Delivered" %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                Delivered
+                                            </option>
+
+
+                                            <option
+                                                value="Cancelled"
+                                                {% if item.delivery_status == "Cancelled" %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                Cancelled
+                                            </option>
+
+                                        </select>
+
+
+                                        {% if item.delivery_status == "Partial" %}
+
+                                        <input
+                                            type="number"
+                                            name="delivered_quantity"
+                                            min="{{ item.delivered_quantity }}"
+                                            max="{{ item.quantity }}"
+                                            value="{{ item.delivered_quantity }}"
+                                            required
+                                        >
+
+                                        {% endif %}
+
+
+                                        <button
+                                            type="submit"
+                                            class="delivery-update-button"
+                                        >
+                                            Update
+                                        </button>
+
+                                    </form>
+
+                                    {% else %}
+
+                                    <span class="delivery-completed">
+                                        Completed
+                                    </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td
+                                    colspan="6"
+                                    class="delivery-empty"
+                                >
+                                    No products found for this purchase order.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- MODAL FOOTER -->
+
+            <div class="delivery-modal-footer">
+
+                <button
+                    type="button"
+                    onclick="closeDeliveryModal('deliveryModal{{ purchase_order.id }}')"
+                >
+                    Close
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput =
+        document.getElementById("deliverySearch");
+
+    const statusFilter =
+        document.getElementById("deliveryStatusFilter");
+
+    const rows =
+        document.querySelectorAll(".delivery-row");
+
+
+    /* =========================
+       SUMMARY COUNTS
+    ========================= */
+
+    let pendingCount = 0;
+    let partialCount = 0;
+    let deliveredCount = 0;
+    let cancelledCount = 0;
+
+
+    rows.forEach(row => {
+
+        const status =
+            row.dataset.status;
+
+
+        if (status === "Pending") {
+            pendingCount++;
+        }
+
+        if (status === "Partial") {
+            partialCount++;
+        }
+
+        if (status === "Delivered") {
+            deliveredCount++;
+        }
+
+        if (status === "Cancelled") {
+            cancelledCount++;
+        }
+
+    });
+
+
+    document.getElementById(
+        "pendingDeliveries"
+    ).textContent = pendingCount;
+
+
+    document.getElementById(
+        "partialDeliveries"
+    ).textContent = partialCount;
+
+
+    document.getElementById(
+        "deliveredDeliveries"
+    ).textContent = deliveredCount;
+
+
+    document.getElementById(
+        "cancelledDeliveries"
+    ).textContent = cancelledCount;
+
+
+    /* =========================
+       SEARCH + FILTER
+    ========================= */
+
+    function filterDeliveries() {
+
+        const searchTerm =
+            searchInput.value
+                .toLowerCase()
+                .trim();
+
+
+        const selectedStatus =
+            statusFilter.value;
+
+
+        rows.forEach(row => {
+
+            const rowText =
+                row.textContent.toLowerCase();
+
+
+            const rowStatus =
+                row.dataset.status;
+
+
+            const matchesSearch =
+                searchTerm === "" ||
+                rowText.includes(searchTerm);
+
+
+            const matchesStatus =
+                selectedStatus === "all" ||
+                rowStatus === selectedStatus;
+
+
+            row.style.display =
+                matchesSearch && matchesStatus
+                    ? ""
+                    : "none";
+
+        });
+
+    }
+
+
+    searchInput.addEventListener(
+        "input",
+        filterDeliveries
+    );
+
+
+    statusFilter.addEventListener(
+        "change",
+        filterDeliveries
+    );
+
+
+    /* =========================
+       ESC CLOSE
+    ========================= */
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (event.key === "Escape") {
+
+                document
+                    .querySelectorAll(
+                        ".delivery-modal.active"
+                    )
+                    .forEach(modal => {
+
+                        modal.classList.remove("active");
+
+                    });
+
+                document.body.style.overflow = "";
+
+            }
+
+        }
+    );
+
+});
+
+
+/* =========================
+   OPEN MODAL
+========================= */
+
+function openDeliveryModal(modalId) {
+
+    const modal =
+        document.getElementById(modalId);
+
+    if (!modal) {
+        return;
+    }
+
+    modal.classList.add("active");
+
+    document.body.style.overflow = "hidden";
+}
+
+
+/* =========================
+   CLOSE MODAL
+========================= */
+
+function closeDeliveryModal(modalId) {
+
+    const modal =
+        document.getElementById(modalId);
+
+    if (!modal) {
+        return;
+    }
+
+    modal.classList.remove("active");
+
+    document.body.style.overflow = "";
+}
+
+
+/* =========================
+   CLOSE ON OVERLAY CLICK
+========================= */
+
+function closeDeliveryModalOutside(
+    event,
+    modalId
+) {
+
+    if (event.target.id === modalId) {
+
+        closeDeliveryModal(modalId);
+
+    }
+
+}
+</script>
+
+{% endblock %}

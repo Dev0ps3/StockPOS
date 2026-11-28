@@ -1,0 +1,1784 @@
+{% extends "base.html" %}
+
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+<div class="backup-page">
+
+    <!-- =====================================================
+         PAGE HEADER
+         ===================================================== -->
+
+    <div class="backup-page-header">
+
+        <div>
+            <h1>Backup & Restore</h1>
+
+            <p>
+                Create and manage database backups.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         CREATE BACKUP CARD
+         ===================================================== -->
+
+    <div class="backup-create-card">
+
+        <div class="backup-section-header">
+
+            <div>
+
+                <h2>
+                    Create New Backup
+                </h2>
+
+                <p>
+                    Create a complete backup of the StockPOS database.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="backup-form-grid">
+
+            <!-- RETENTION -->
+
+            <div class="backup-form-field">
+
+                <label for="backupRetention">
+                    Retention Period
+                </label>
+
+                <select id="backupRetention">
+
+                    <option value="1">
+                        1 Day
+                    </option>
+
+                    <option value="7">
+                        7 Days
+                    </option>
+
+                    <option value="30" selected>
+                        30 Days
+                    </option>
+
+                    <option value="90">
+                        90 Days
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- DESTINATION -->
+
+            <div class="backup-form-field">
+
+                <label>
+                    Backup Destination
+                </label>
+
+
+                <div class="backup-radio-group">
+
+                    <label class="backup-radio-option">
+
+                        <input
+                            type="radio"
+                            name="backupDestination"
+                            value="system"
+                            checked
+                        >
+
+                        <span>
+                            Keep in System
+                        </span>
+
+                    </label>
+
+
+                    <label class="backup-radio-option">
+
+                        <input
+                            type="radio"
+                            name="backupDestination"
+                            value="download"
+                        >
+
+                        <span>
+                            Download to Computer
+                        </span>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="backup-create-actions">
+
+            <button
+                type="button"
+                class="backup-primary-button"
+                id="createBackupButton"
+            >
+
+                <img
+                    src="{% static 'icons/backup.svg' %}"
+                    alt=""
+                >
+
+                <span>
+                    Create Backup
+                </span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         BACKUP HISTORY
+         ===================================================== -->
+
+    <div class="backup-history-card">
+
+        <div class="backup-section-header">
+
+            <div>
+
+                <h2>
+                    Backup History
+                </h2>
+
+                <p>
+                    Previously created backups stored in the system.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="backup-table-container">
+
+            <table class="backup-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Backup File
+                        </th>
+
+                        <th>
+                            Created
+                        </th>
+
+                        <th>
+                            Size
+                        </th>
+
+                        <th>
+                            Expires
+                        </th>
+
+                        <th>
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for backup in backups %}
+
+                    <tr>
+
+                        <!-- FILE -->
+
+                        <td>
+
+                            <div class="backup-file-name">
+
+                                <img
+                                    src="{% static 'icons/backup.svg' %}"
+                                    alt=""
+                                >
+
+                                <span>
+                                    {{ backup.backup_file.name|cut:"backups/" }}
+                                </span>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- CREATED -->
+
+                        <td>
+
+                            {{ backup.created_at|date:"M d, Y" }}
+
+                            <span class="backup-time">
+                                {{ backup.created_at|date:"h:i A" }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- SIZE -->
+
+                        <td>
+
+                            {{ backup.backup_file.size|filesizeformat }}
+
+                        </td>
+
+
+                        <!-- EXPIRES -->
+
+                        <td>
+
+                            {% if backup.expires_at %}
+
+                                {{ backup.expires_at|date:"M d, Y" }}
+
+                                <span class="backup-time">
+                                    {{ backup.expires_at|date:"h:i A" }}
+                                </span>
+
+                            {% else %}
+
+                                Never
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <div class="backup-actions">
+
+                                <!-- DOWNLOAD -->
+
+                                <a
+                                    href="{% url 'download_backup' backup.id %}"
+                                    class="backup-action-button"
+                                    title="Download Backup"
+                                >
+
+                                    <img
+                                        src="{% static 'icons/download.svg' %}"
+                                        alt="Download"
+                                    >
+
+                                </a>
+
+
+                                <!-- DELETE -->
+
+                                <button
+                                    type="button"
+                                    class="backup-action-button backup-delete-button"
+                                    title="Delete Backup"
+                                    data-backup-id="{{ backup.id }}"
+                                >
+
+                                    <img
+                                        src="{% static 'icons/delete.svg' %}"
+                                        alt="Delete"
+                                    >
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="5"
+                            class="backup-empty"
+                        >
+
+                            <img
+                                src="{% static 'icons/backup.svg' %}"
+                                alt=""
+                            >
+
+                            <strong>
+                                No backups yet
+                            </strong>
+
+                            <span>
+                                Create your first database backup above.
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     BACKUP MODALS
+     ========================================================= -->
+
+<!-- DELETE CONFIRMATION MODAL -->
+
+<div
+    class="backup-modal-overlay"
+    id="deleteBackupModal"
+>
+
+    <div class="backup-modal">
+
+        <div class="backup-modal-header">
+
+            <h2>
+                Delete Backup
+            </h2>
+
+            <button
+                type="button"
+                class="backup-modal-close"
+                id="deleteModalClose"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <div class="backup-modal-body">
+
+            <p>
+                Are you sure you want to permanently delete this backup?
+            </p>
+
+            <span>
+                This action cannot be undone.
+            </span>
+
+        </div>
+
+        <div class="backup-modal-footer">
+
+            <button
+                type="button"
+                class="backup-modal-button backup-modal-cancel"
+                id="deleteModalCancel"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="backup-modal-button backup-modal-danger"
+                id="deleteModalConfirm"
+            >
+                Delete Backup
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SUCCESS MODAL -->
+
+<div
+    class="backup-modal-overlay"
+    id="backupSuccessModal"
+>
+
+    <div class="backup-modal">
+
+        <div class="backup-modal-header">
+
+            <h2>
+                Backup Created
+            </h2>
+
+            <button
+                type="button"
+                class="backup-modal-close"
+                data-close-modal="backupSuccessModal"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <div class="backup-modal-body">
+
+            <p id="backupSuccessMessage">
+                Backup created successfully.
+            </p>
+
+        </div>
+
+        <div class="backup-modal-footer">
+
+            <button
+                type="button"
+                class="backup-modal-button backup-modal-primary"
+                data-close-modal="backupSuccessModal"
+            >
+                OK
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ERROR MODAL -->
+
+<div
+    class="backup-modal-overlay"
+    id="backupErrorModal"
+>
+
+    <div class="backup-modal">
+
+        <div class="backup-modal-header">
+
+            <h2>
+                Backup Error
+            </h2>
+
+            <button
+                type="button"
+                class="backup-modal-close"
+                data-close-modal="backupErrorModal"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <div class="backup-modal-body">
+
+            <p id="backupErrorMessage">
+                Something went wrong.
+            </p>
+
+        </div>
+
+        <div class="backup-modal-footer">
+
+            <button
+                type="button"
+                class="backup-modal-button backup-modal-primary"
+                data-close-modal="backupErrorModal"
+            >
+                OK
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     PAGE CSS
+     ========================================================= -->
+
+<style>
+
+.backup-page {
+    max-height: 700px;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.backup-page-header {
+    display: flex;
+    align-items: center;
+
+    min-height: 82px;
+
+    margin-bottom: 18px;
+    padding: 18px 22px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+
+    box-shadow:
+        0 3px 10px rgba(15, 23, 42, 0.04);
+
+    box-sizing: border-box;
+}
+
+.backup-page-header h1 {
+    margin: 0;
+
+    color: #172033;
+
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.backup-page-header p {
+    margin: 4px 0 0;
+
+    color: #94A3B8;
+
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+.backup-create-card,
+.backup-history-card {
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.backup-create-card {
+    margin-bottom: 22px;
+}
+
+
+/* =========================================================
+   SECTION HEADER
+   ========================================================= */
+
+.backup-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 17px 22px;
+
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.backup-section-header h2 {
+    margin: 0;
+
+    color: #172033;
+
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.backup-section-header p {
+    margin: 4px 0 0;
+
+    color: #94A3B8;
+
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   FORM
+   ========================================================= */
+
+.backup-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    padding: 22px;
+}
+
+.backup-form-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.backup-form-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 11px;
+    border: 1px solid #D8DEE8;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #172033;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.backup-form-field select:focus {
+    border-color: #2563EB;
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.09);
+}
+
+
+/* =========================================================
+   RADIO BUTTONS
+   ========================================================= */
+
+.backup-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.backup-radio-option {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    margin: 0 !important;
+    padding: 10px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #FFFFFF;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.backup-radio-option:hover {
+    border-color: #93C5FD;
+    background: #F8FAFF;
+}
+
+.backup-radio-option input {
+    margin: 0;
+    accent-color: #2563EB;
+}
+
+.backup-radio-option span {
+    color: #334155;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   CREATE BUTTON
+   ========================================================= */
+
+.backup-create-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 22px 22px;
+}
+
+.backup-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 8px;
+    background: #2563EB;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.backup-primary-button:hover {
+    background: #1D4ED8;
+}
+
+.backup-primary-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.backup-primary-button img {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) invert(1);
+}
+
+
+/* =========================================================
+   TABLE SCROLL AREA
+   ========================================================= */
+
+.backup-table-container {
+    height: 300px;
+
+    overflow-y: scroll;
+    overflow-x: auto;
+
+    display: block;
+
+    box-sizing: border-box;
+}
+
+.backup-table-container::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.backup-table-container::-webkit-scrollbar-track {
+    background: #F8FAFC;
+}
+
+.backup-table-container::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
+}
+
+.backup-table-container::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+.backup-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.backup-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    padding: 10px 15px;
+
+    background: #F8FAFC;
+
+    border-bottom: 1px solid #E2E8F0;
+
+    color: #64748B;
+
+    font-size: 9px;
+    font-weight: 700;
+
+    text-align: left;
+    text-transform: uppercase;
+
+    letter-spacing: 0.03em;
+}
+
+.backup-table td {
+    height: 54px;
+
+    padding: 9px 15px;
+
+    border-bottom: 1px solid #F1F5F9;
+
+    color: #334155;
+
+    font-size: 10px;
+    font-weight: 400;
+
+    vertical-align: middle;
+
+    box-sizing: border-box;
+}
+
+.backup-table tbody tr:hover {
+    background: #FAFCFF;
+}
+
+
+/* =========================================================
+   FILE NAME
+   ========================================================= */
+
+.backup-file-name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.backup-file-name img {
+    width: 17px;
+    height: 17px;
+    opacity: 0.65;
+}
+
+.backup-file-name span {
+    color: #172033;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   TIME
+   ========================================================= */
+
+.backup-time {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #94A3B8;
+
+    font-size: 10px;
+    font-weight: 400;
+}
+
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+
+.backup-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.backup-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid #E2E8F0;
+    border-radius: 7px;
+    background: #FFFFFF;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.backup-action-button img {
+    width: 15px;
+    height: 15px;
+    opacity: 0.7;
+}
+
+.backup-action-button:hover {
+    border-color: #2563EB;
+    background: #EFF6FF;
+}
+
+.backup-action-button:hover img {
+    opacity: 1;
+}
+
+.backup-delete-button:hover {
+    border-color: #FCA5A5;
+    background: #FEF2F2;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.backup-empty {
+    height: 180px;
+    text-align: center !important;
+}
+
+.backup-empty img {
+    display: block;
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 9px;
+    opacity: 0.35;
+}
+
+.backup-empty strong {
+    display: block;
+    color: #475569;
+    font-size: 12px;
+}
+
+.backup-empty span {
+    display: block;
+    margin-top: 4px;
+    color: #94A3B8;
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+.backup-table-container::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.backup-table-container::-webkit-scrollbar-track {
+    background: #F8FAFC;
+}
+
+.backup-table-container::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
+}
+
+.backup-table-container::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 800px) {
+
+    .backup-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* =========================================================
+   BACKUP MODALS
+   ========================================================= */
+
+.backup-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.backup-modal-overlay.show {
+    display: flex;
+}
+
+
+.backup-modal {
+    width: 100%;
+    max-width: 430px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+
+    box-shadow:
+        0 20px 50px rgba(15, 23, 42, 0.18);
+
+    overflow: hidden;
+
+    animation: backupModalIn 0.18s ease-out;
+}
+
+
+@keyframes backupModalIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+
+.backup-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px 20px;
+
+    border-bottom: 1px solid #E5E7EB;
+}
+
+
+.backup-modal-header h2 {
+    margin: 0;
+
+    color: #172033;
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+
+.backup-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 7px;
+
+    background: transparent;
+
+    color: #64748B;
+
+    font-size: 22px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+
+.backup-modal-close:hover {
+    background: #F1F5F9;
+    color: #172033;
+}
+
+
+.backup-modal-body {
+    padding: 20px;
+}
+
+
+.backup-modal-body p {
+    margin: 0;
+
+    color: #334155;
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+.backup-modal-body span {
+    display: block;
+
+    margin-top: 6px;
+
+    color: #94A3B8;
+
+    font-size: 11px;
+}
+
+
+.backup-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+
+    padding: 14px 20px;
+
+    border-top: 1px solid #E5E7EB;
+
+    background: #FAFBFC;
+}
+
+
+.backup-modal-button {
+    height: 36px;
+
+    padding: 0 14px;
+
+    border-radius: 7px;
+
+    font-family: inherit;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+.backup-modal-cancel {
+    border: 1px solid #D8DEE8;
+
+    background: #FFFFFF;
+
+    color: #475569;
+}
+
+
+.backup-modal-cancel:hover {
+    background: #F8FAFC;
+}
+
+
+.backup-modal-primary {
+    border: 1px solid #2563EB;
+
+    background: #2563EB;
+
+    color: #FFFFFF;
+}
+
+
+.backup-modal-primary:hover {
+    background: #1D4ED8;
+}
+
+
+.backup-modal-danger {
+    border: 1px solid #DC2626;
+
+    background: #DC2626;
+
+    color: #FFFFFF;
+}
+
+
+.backup-modal-danger:hover {
+    background: #B91C1C;
+}
+
+
+.backup-modal-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+</style>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const createBackupButton =
+        document.getElementById('createBackupButton');
+
+    const backupRetention =
+        document.getElementById('backupRetention');
+
+
+    /* =====================================================
+       MODALS
+       ===================================================== */
+
+    const deleteBackupModal =
+        document.getElementById('deleteBackupModal');
+
+    const backupSuccessModal =
+        document.getElementById('backupSuccessModal');
+
+    const backupErrorModal =
+        document.getElementById('backupErrorModal');
+
+
+    let selectedBackupId = null;
+
+
+    function openModal(modal) {
+
+        modal.classList.add('show');
+
+    }
+
+
+    function closeModal(modal) {
+
+        modal.classList.remove('show');
+
+    }
+
+
+    function showSuccess(message) {
+
+        document.getElementById(
+            'backupSuccessMessage'
+        ).textContent = message;
+
+        openModal(backupSuccessModal);
+
+    }
+
+
+    function showError(message) {
+
+        document.getElementById(
+            'backupErrorMessage'
+        ).textContent = message;
+
+        openModal(backupErrorModal);
+
+    }
+
+
+    /* =====================================================
+       CLOSE SUCCESS / ERROR MODALS
+       ===================================================== */
+
+    document.querySelectorAll(
+        '[data-close-modal]'
+    ).forEach(function (button) {
+
+        button.addEventListener(
+            'click',
+            function () {
+
+                const modalId =
+                    button.dataset.closeModal;
+
+                const modal =
+                    document.getElementById(modalId);
+
+                closeModal(modal);
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       DELETE MODAL CLOSE
+       ===================================================== */
+
+    document.getElementById(
+        'deleteModalClose'
+    ).addEventListener(
+        'click',
+        function () {
+
+            closeModal(deleteBackupModal);
+
+            selectedBackupId = null;
+
+        }
+    );
+
+
+    document.getElementById(
+        'deleteModalCancel'
+    ).addEventListener(
+        'click',
+        function () {
+
+            closeModal(deleteBackupModal);
+
+            selectedBackupId = null;
+
+        }
+    );
+
+
+    /* =====================================================
+       CLOSE MODAL WHEN CLICKING OUTSIDE
+       ===================================================== */
+
+    [
+        deleteBackupModal,
+        backupSuccessModal,
+        backupErrorModal
+    ].forEach(function (modal) {
+
+        modal.addEventListener(
+            'click',
+            function (event) {
+
+                if (event.target === modal) {
+
+                    closeModal(modal);
+
+                    selectedBackupId = null;
+
+                }
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       ESCAPE KEY
+       ===================================================== */
+
+    document.addEventListener(
+        'keydown',
+        function (event) {
+
+            if (event.key !== 'Escape') {
+                return;
+            }
+
+
+            [
+                deleteBackupModal,
+                backupSuccessModal,
+                backupErrorModal
+            ].forEach(function (modal) {
+
+                closeModal(modal);
+
+            });
+
+
+            selectedBackupId = null;
+
+        }
+    );
+
+
+    /* =====================================================
+       CREATE BACKUP
+       ===================================================== */
+
+    createBackupButton.addEventListener(
+        'click',
+        async function () {
+
+            const retentionDays =
+                backupRetention.value;
+
+            const destination =
+                document.querySelector(
+                    'input[name="backupDestination"]:checked'
+                ).value;
+
+
+            createBackupButton.disabled = true;
+
+            createBackupButton.innerHTML =
+                'Creating Backup...';
+
+
+            const formData =
+                new FormData();
+
+            formData.append(
+                'retention_days',
+                retentionDays
+            );
+
+            formData.append(
+                'destination',
+                destination
+            );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "{% url 'create_backup' %}",
+                        {
+                            method: 'POST',
+
+                            headers: {
+                                'X-CSRFToken':
+                                    getCSRFToken()
+                            },
+
+                            body: formData
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    !response.ok ||
+                    !data.success
+                ) {
+
+                    showError(
+                        data.error ||
+                        'Failed to create backup.'
+                    );
+
+                    return;
+
+                }
+
+
+                /* =========================================
+                   DOWNLOAD
+                   ========================================= */
+
+                if (
+                    destination === 'download' &&
+                    data.download_url
+                ) {
+
+                    /*
+                     * Start browser download.
+                     */
+
+                    window.location.href =
+                        data.download_url;
+
+
+                    /*
+                     * Do not show a success popup because
+                     * the browser download is starting.
+                     */
+
+                    return;
+
+                }
+
+
+                /* =========================================
+                   KEEP IN SYSTEM
+                   ========================================= */
+
+                showSuccess(
+                    'Your database backup was created successfully.'
+                );
+
+
+                /*
+                 * Reload after closing the success modal.
+                 */
+
+                const successButtons =
+                    backupSuccessModal.querySelectorAll(
+                        '[data-close-modal]'
+                    );
+
+
+                successButtons.forEach(function (button) {
+
+                    button.addEventListener(
+                        'click',
+                        function () {
+
+                            window.location.reload();
+
+                        },
+                        {
+                            once: true
+                        }
+                    );
+
+                });
+
+            }
+
+
+            catch (error) {
+
+                console.error(error);
+
+                showError(
+                    'An error occurred while creating the backup.'
+                );
+
+            }
+
+
+            finally {
+
+                createBackupButton.disabled =
+                    false;
+
+                createBackupButton.innerHTML = `
+                    <img
+                        src="{% static 'icons/backup.svg' %}"
+                        alt=""
+                    >
+                    <span>Create Backup</span>
+                `;
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       DELETE BUTTONS
+       ===================================================== */
+
+    document.querySelectorAll(
+        '.backup-delete-button'
+    ).forEach(function (button) {
+
+        button.addEventListener(
+            'click',
+            function () {
+
+                selectedBackupId =
+                    button.dataset.backupId;
+
+                openModal(deleteBackupModal);
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       CONFIRM DELETE
+       ===================================================== */
+
+    document.getElementById(
+        'deleteModalConfirm'
+    ).addEventListener(
+        'click',
+        async function () {
+
+            if (!selectedBackupId) {
+                return;
+            }
+
+
+            const confirmButton =
+                document.getElementById(
+                    'deleteModalConfirm'
+                );
+
+
+            confirmButton.disabled = true;
+
+            confirmButton.textContent =
+                'Deleting...';
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `/backup/delete/${selectedBackupId}/`,
+                        {
+                            method: 'POST',
+
+                            headers: {
+                                'X-CSRFToken':
+                                    getCSRFToken()
+                            }
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    !response.ok ||
+                    !data.success
+                ) {
+
+                    closeModal(deleteBackupModal);
+
+                    showError(
+                        data.error ||
+                        'Failed to delete backup.'
+                    );
+
+                    return;
+
+                }
+
+
+                closeModal(deleteBackupModal);
+
+                selectedBackupId = null;
+
+
+                showSuccess(
+                    'The backup was deleted successfully.'
+                );
+
+
+                /*
+                 * Refresh history after closing success modal.
+                 */
+
+                const successButtons =
+                    backupSuccessModal.querySelectorAll(
+                        '[data-close-modal]'
+                    );
+
+
+                successButtons.forEach(function (button) {
+
+                    button.addEventListener(
+                        'click',
+                        function () {
+
+                            window.location.reload();
+
+                        },
+                        {
+                            once: true
+                        }
+                    );
+
+                });
+
+            }
+
+
+            catch (error) {
+
+                console.error(error);
+
+                closeModal(deleteBackupModal);
+
+                showError(
+                    'An error occurred while deleting the backup.'
+                );
+
+            }
+
+
+            finally {
+
+                confirmButton.disabled = false;
+
+                confirmButton.textContent =
+                    'Delete Backup';
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       CSRF
+       ===================================================== */
+
+    function getCSRFToken() {
+
+        return getCookie('csrftoken');
+
+    }
+
+
+    function getCookie(name) {
+
+        let cookieValue = null;
+
+
+        if (
+            document.cookie &&
+            document.cookie !== ''
+        ) {
+
+            const cookies =
+                document.cookie.split(';');
+
+
+            for (
+                let i = 0;
+                i < cookies.length;
+                i++
+            ) {
+
+                const cookie =
+                    cookies[i].trim();
+
+
+                if (
+                    cookie.substring(
+                        0,
+                        name.length + 1
+                    ) === name + '='
+                ) {
+
+                    cookieValue =
+                        decodeURIComponent(
+                            cookie.substring(
+                                name.length + 1
+                            )
+                        );
+
+                    break;
+
+                }
+
+            }
+
+        }
+
+
+        return cookieValue;
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

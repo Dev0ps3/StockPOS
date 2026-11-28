@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Delete Purchase Order Item</h2>
+
+<p>
+
+Are you sure you want to remove
+
+<b>{{ item.product }}</b>
+
+from this Purchase Order?
+
+</p>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <button type="submit">
+
+        Yes, Delete
+
+    </button>
+
+</form>
+
+<p>
+
+<a href="{% url 'purchase_order_detail' item.purchase_order.id %}">
+
+Cancel
+
+</a>
+
+</p>
+
+{% endblock %}

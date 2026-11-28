@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Purchase Order Details</h1>
+
+<hr>
+
+<p>
+    <strong>PO Number:</strong>
+    {{ purchase_order.purchase_orderID }}
+</p>
+
+<p>
+    <strong>Order Date:</strong>
+    {{ purchase_order.order_date|date:"M d, Y, g:i a" }}
+</p>
+
+<p>
+    <strong>Supplier:</strong>
+    {{ purchase_order.supplier.supplier_name }}
+</p>
+
+<hr>
+
+<h2>Ordered Products</h2>
+
+<table class="po-detail-table">
+
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for item in items %}
+
+        <tr>
+
+            <td>
+                {{ item.product.product_name }}
+            </td>
+
+            <td>
+                {{ item.quantity }}
+            </td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="2">
+                No products have been added to this purchase order.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<br>
+
+<a href="{% url 'purchase_order_list' %}" class="btn btn-edit">
+    ← Back to Purchase Orders
+</a>
+
+{% endblock %}

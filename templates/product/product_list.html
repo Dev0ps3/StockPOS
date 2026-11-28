@@ -1,0 +1,1759 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* ================================
+       PRODUCTS PAGE
+    ================================= */
+
+    .products-page {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .products-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-sizing: border-box;
+}
+
+    .products-header h1 {
+        margin: 0 0 5px;
+        font-size: 26px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .products-header p {
+        margin: 0;
+        font-size: 13px;
+        color: #64748B;
+    }
+
+    .products-add-button {
+        border: none;
+        background: #2563EB;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .products-add-button:hover {
+        background: #1D4ED8;
+    }
+
+    .products-archive-button { border:1px solid #CBD5E1; background:#FFFFFF; color:#475569; padding:10px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:.2s ease; }
+    .products-archive-button:hover { background:#F8FAFC; border-color:#94A3B8; }
+
+    /* ================================
+       PRODUCTS CARD
+    ================================= */
+
+    .products-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .products-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 22px;
+        border-bottom: 1px solid #E2E8F0;
+        gap: 20px;
+    }
+
+    .products-toolbar-title h2 {
+        margin: 0 0 4px;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .products-toolbar-title p {
+        margin: 0;
+        font-size: 12px;
+        color: #64748B;
+    }
+
+    .products-filters {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .products-search {
+        width: 220px;
+        height: 36px;
+        border: 1px solid #CBD5E1;
+        border-radius: 7px;
+        padding: 0 12px;
+        font-size: 12px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .products-search:focus {
+        border-color: #2563EB;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+    }
+
+    .products-filter-select {
+        height: 36px;
+        border: 1px solid #CBD5E1;
+        border-radius: 7px;
+        padding: 0 10px;
+        background: white;
+        color: #334155;
+        font-size: 12px;
+        outline: none;
+        cursor: pointer;
+    }
+
+    /* ================================
+       TABLE
+    ================================= */
+
+    .products-table-container {
+        max-height: 450px;
+        overflow-y: auto;
+        overflow-x: auto;
+    }
+
+    .products-table-container::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+
+    .products-table-container::-webkit-scrollbar-track {
+        background: #F8FAFC;
+    }
+
+    .products-table-container::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 10px;
+    }
+
+    .products-table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .products-table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #F8FAFC;
+        color: #64748B;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 13px 14px;
+        border-bottom: 1px solid #E2E8F0;
+        white-space: nowrap;
+    }
+
+    .products-table td {
+        padding: 14px;
+        font-size: 12px;
+        color: #334155;
+        border-bottom: 1px solid #F1F5F9;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .products-table tbody tr:hover {
+        background: #F8FAFC;
+    }
+
+    .products-table th:nth-child(1),
+    .products-table td:nth-child(1) {
+        width: 10%;
+        text-align: left;
+    }
+
+    .products-table th:nth-child(2),
+    .products-table td:nth-child(2) {
+        width: 19%;
+        text-align: left;
+    }
+
+    .products-table th:nth-child(3),
+    .products-table td:nth-child(3) {
+        width: 12%;
+        text-align: left;
+    }
+
+    .products-table th:nth-child(4),
+    .products-table td:nth-child(4) {
+        width: 8%;
+        text-align: center;
+    }
+
+    .products-table th:nth-child(5),
+    .products-table td:nth-child(5) {
+        width: 12%;
+        text-align: center;
+    }
+
+    .products-table th:nth-child(6),
+    .products-table td:nth-child(6) {
+        width: 11%;
+        text-align: center;
+    }
+
+    .products-table th:nth-child(7),
+    .products-table td:nth-child(7) {
+        width: 16%;
+        text-align: left;
+    }
+
+    .products-table th:nth-child(8),
+    .products-table td:nth-child(8) {
+        width: 12%;
+        text-align: center;
+    }
+
+    .product-id {
+        color: #64748B;
+        font-weight: 600;
+    }
+
+    .product-name {
+        color: #0F172A;
+        font-weight: 600;
+    }
+
+    .product-price {
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    .product-stock {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 45px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #EFF6FF;
+        color: #2563EB;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .products-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .products-action-button {
+    width: 18px;
+    height: 18px;
+    padding: 0 !important;
+    margin: 0;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.products-action-button:hover,
+.products-action-button:focus,
+.products-action-button:focus-visible,
+.products-action-button:active {
+    width: 18px;
+    height: 18px;
+    padding: 0 !important;
+    margin: 0;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.products-action-button img {
+    width: 17px;
+    height: 17px;
+    display: block;
+    object-fit: contain;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+}
+
+/* ARCHIVE ICON */
+.archive-icon {
+    width: 16px;
+    height: 13px;
+    border: 2px solid #0F172A;
+    border-radius: 2px;
+    display: block;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.archive-icon::before {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 2px;
+    background: #0F172A;
+    left: 2px;
+    top: -5px;
+    border-radius: 1px;
+}
+
+.archive-icon::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 2px;
+    background: #0F172A;
+    left: 3px;
+    top: 4px;
+    border-radius: 1px;
+}
+
+.products-action-button:hover img,
+.products-action-button:focus img,
+.products-action-button:focus-visible img,
+.products-action-button:active img {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+}
+
+    .products-empty {
+        text-align: center !important;
+        color: #94A3B8 !important;
+        padding: 40px !important;
+    }
+
+    /* ================================
+       MODAL
+    ================================= */
+
+    .products-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(15, 23, 42, 0.45);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .products-modal.show {
+        display: flex;
+    }
+
+    .products-modal-content {
+        width: 100%;
+        max-width: 620px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #FFFFFF;
+        border-radius: 14px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+    }
+
+    .products-modal-content::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .products-modal-content::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 10px;
+    }
+
+    .products-modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 22px 26px 18px;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .products-modal-header h2 {
+        margin: 0 0 5px;
+        font-size: 18px;
+        color: #0F172A;
+    }
+
+    .products-modal-header p {
+        margin: 0;
+        font-size: 12px;
+        color: #64748B;
+    }
+
+    .products-modal-close {
+        width: 30px;
+        height: 30px;
+        border: none;
+        background: #F1F5F9;
+        color: #64748B;
+        border-radius: 7px;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .products-modal-close:hover {
+        background: #E2E8F0;
+        color: #0F172A;
+    }
+
+    /* ================================
+       ADD PRODUCT FORM
+    ================================= */
+
+    .products-form {
+        padding: 22px 26px 24px;
+    }
+
+    .products-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .products-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .products-form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .products-form-group label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .products-form-group input,
+    .products-form-group select {
+        width: 100%;
+        height: 39px;
+        padding: 0 11px;
+        box-sizing: border-box;
+        border: 1px solid #CBD5E1;
+        border-radius: 7px;
+        background: #FFFFFF;
+        color: #0F172A;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .products-form-group input:focus,
+    .products-form-group select:focus {
+        border-color: #2563EB;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+    }
+
+    .products-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 0 26px 24px;
+    }
+
+    .products-cancel-button {
+        height: 38px;
+        padding: 0 16px;
+        border: 1px solid #CBD5E1;
+        border-radius: 7px;
+        background: #FFFFFF;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .products-cancel-button:hover {
+        background: #F8FAFC;
+    }
+
+    .products-save-button {
+        height: 38px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 7px;
+        background: #2563EB;
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .products-save-button:hover {
+        background: #1D4ED8;
+    }
+
+    /* ================================
+       VIEW MODAL
+    ================================= */
+
+    #viewProductModal .products-details {
+        padding: 20px 26px 8px;
+    }
+
+    .products-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .products-detail-item {
+        padding: 13px 14px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+    }
+
+    .products-detail-item span {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 10px;
+        color: #64748B;
+        font-weight: 600;
+    }
+
+    .products-detail-item strong {
+        display: block;
+        font-size: 12px;
+        color: #0F172A;
+        font-weight: 600;
+    }
+
+    /* ================================
+       DELETE MODAL
+    ================================= */
+
+    .products-delete-body {
+        padding: 24px 26px 10px;
+        text-align: center;
+    }
+
+    .products-delete-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        background: #FEF2F2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .products-delete-icon img {
+        width: 21px;
+        height: 21px;
+    }
+
+    .products-delete-body h3 {
+        margin: 0 0 7px;
+        font-size: 16px;
+        color: #0F172A;
+    }
+
+    .products-delete-body p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #64748B;
+    }
+
+    .products-delete-name {
+        color: #0F172A;
+        font-weight: 700;
+    }
+
+    .products-delete-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 18px 26px 24px;
+    }
+
+    .products-delete-button {
+        height: 38px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 7px;
+        background: #DC2626;
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .products-delete-button:hover {
+        background: #B91C1C;
+    }
+
+    /* ================================
+       RESPONSIVE
+    ================================= */
+
+    @media (max-width: 850px) {
+        .products-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .products-filters {
+            flex-wrap: wrap;
+        }
+
+        .products-search {
+            flex: 1;
+            width: auto;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .products-header {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .products-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .products-form-group.full {
+            grid-column: auto;
+        }
+
+        .products-details {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<div class="products-page">
+
+    <!-- ================================
+         HEADER
+    ================================= -->
+    <div class="products-header">
+
+        <div>
+            <h1>Products</h1>
+            <p>Manage products, pricing, suppliers, and stock information.</p>
+        </div>
+
+        {% if request.user.groups.all.0.name == "Admin" %}
+    <div style="display:flex; gap:10px; align-items:center;">
+        <button type="button" class="products-archive-button" id="openArchivedProductsModal">Archived Products</button>
+        <button type="button" class="products-add-button" id="openAddProductModal">+ Add Product</button>
+    </div>
+{% endif %}
+
+    </div>
+
+
+    <!-- ================================
+         PRODUCTS CARD
+    ================================= -->
+    <div class="products-card">
+
+        <div class="products-toolbar">
+
+            <div class="products-toolbar-title">
+                <h2>Product List</h2>
+                <p>View and manage all products.</p>
+            </div>
+
+            <div class="products-filters">
+
+                <input
+                    type="text"
+                    id="productSearch"
+                    class="products-search"
+                    placeholder="Search products..."
+                >
+
+                <select id="productCategoryFilter"
+                        class="products-filter-select">
+
+                    <option value="">All Categories</option>
+
+                    {% for category in categories %}
+                        <option value="{{ category.0 }}">
+                            {{ category.1 }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================
+             TABLE
+        ================================= -->
+        <div class="products-table-container">
+
+            <table class="products-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Unit</th>
+                        <th>Selling Price</th>
+                        <th>Stock</th>
+                        <th>Supplier</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="productsTableBody">
+
+                    {% for product in products %}
+
+                    <tr
+                        class="product-row"
+                        data-product-name="{{ product.product_name|lower }}"
+                        data-category="{{ product.category }}"
+                    >
+
+                        <td>
+                            <span class="product-id">
+                                {{ product.productID }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="product-name">
+                                {{ product.product_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ product.category }}
+                        </td>
+
+                        <td>
+                            {{ product.unit }}
+                        </td>
+
+                        <td>
+                            <span class="product-price">
+                                ₱{{ product.selling_price }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="product-stock">
+                                {{ product.stock_quantity }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ product.supplier }}
+                        </td>
+
+                        <td>
+
+                            <div class="products-actions">
+
+                                <!-- VIEW -->
+                                <button
+                                    type="button"
+                                    class="products-action-button view-product-button"
+
+                                    data-id="{{ product.productID }}"
+                                    data-name="{{ product.product_name }}"
+                                    data-category="{{ product.category }}"
+                                    data-unit="{{ product.unit }}"
+                                    data-cost="{{ product.cost_price }}"
+                                    data-selling="{{ product.selling_price }}"
+                                    data-stock="{{ product.stock_quantity }}"
+                                    data-supplier="{{ product.supplier }}"
+                                >
+                                    <img
+                                        src="{% static 'icons/view.svg' %}"
+                                        alt="View"
+                                    >
+                                </button>
+
+                                {% if request.user.groups.all.0.name == "Admin" %}
+
+                                <!-- EDIT -->
+                                <button
+                                    type="button"
+                                    class="products-action-button edit-product-button"
+
+                                    data-id="{{ product.id }}"
+                                    data-name="{{ product.product_name }}"
+                                    data-category="{{ product.category }}"
+                                    data-unit="{{ product.unit }}"
+                                    data-cost="{{ product.cost_price }}"
+                                    data-selling="{{ product.selling_price }}"
+                                    data-stock="{{ product.stock_quantity }}"
+                                    data-supplier="{{ product.supplier.id }}"
+                                >
+                                    <img
+                                        src="{% static 'icons/edit.svg' %}"
+                                        alt="Edit"
+                                    >
+                                </button>
+                                <!-- ARCHIVE -->
+<button
+    type="button"
+    class="products-action-button archive-product-button"
+    title="Archive Product"
+    data-id="{{ product.id }}"
+    data-name="{{ product.product_name }}"
+>
+    <span class="archive-icon"></span>
+</button>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="products-empty">
+                            No products found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     ADD PRODUCT MODAL
+========================================================= -->
+
+<div class="products-modal" id="addProductModal">
+
+    <div class="products-modal-content">
+
+        <div class="products-modal-header">
+
+            <div>
+                <h2>Add Product</h2>
+                <p>Add a new product to the inventory.</p>
+            </div>
+
+            <button
+                type="button"
+                class="products-modal-close"
+                id="addProductModalClose">
+                ×
+            </button>
+
+        </div>
+
+
+        <form method="POST"
+              action="{% url 'add_product' %}"
+              class="products-form">
+
+            {% csrf_token %}
+
+            <div class="products-form-grid">
+
+                <!-- SUPPLIER -->
+                <div class="products-form-group full">
+
+                    <label for="addSupplier">
+                        Supplier
+                    </label>
+
+                    <select
+                        name="supplier"
+                        id="addSupplier"
+                        required
+                    >
+
+                        <option value="">
+                            Select Supplier
+                        </option>
+
+                        {% for supplier in suppliers %}
+
+                            <option value="{{ supplier.id }}">
+                                {{ supplier.supplier_name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- PRODUCT NAME -->
+                <div class="products-form-group full">
+
+                    <label for="addProductName">
+                        Product Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="product_name"
+                        id="addProductName"
+                        placeholder="Enter product name"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CATEGORY -->
+                <div class="products-form-group">
+
+                    <label for="addCategory">
+                        Category
+                    </label>
+
+                    <select
+                        name="category"
+                        id="addCategory"
+                        required
+                    >
+
+                        <option value="">
+                            Select Category
+                        </option>
+
+                        {% for category in categories %}
+
+                            <option value="{{ category.0 }}">
+                                {{ category.1 }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- UNIT -->
+                <div class="products-form-group">
+
+                    <label for="addUnit">
+                        Unit
+                    </label>
+
+                    <select
+                        name="unit"
+                        id="addUnit"
+                        required
+                    >
+
+                        <option value="">
+                            Select Unit
+                        </option>
+
+                        {% for unit in units %}
+
+                            <option value="{{ unit.0 }}">
+                                {{ unit.1 }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- COST PRICE -->
+                <div class="products-form-group">
+
+                    <label for="addCostPrice">
+                        Cost Price
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="cost_price"
+                        id="addCostPrice"
+                        placeholder="0.00"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- SELLING PRICE -->
+                <div class="products-form-group">
+
+                    <label for="addSellingPrice">
+                        Selling Price
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="selling_price"
+                        id="addSellingPrice"
+                        placeholder="0.00"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- STOCK -->
+                <div class="products-form-group">
+
+                    <label for="addStockQuantity">
+                        Stock Quantity
+                    </label>
+
+                    <input
+                        type="number"
+                        min="0"
+                        name="stock_quantity"
+                        id="addStockQuantity"
+                        placeholder="0"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="products-modal-footer">
+
+                <button
+                    type="button"
+                    class="products-cancel-button"
+                    id="addProductCancel">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="products-save-button">
+                    Save Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     VIEW PRODUCT MODAL
+========================================================= -->
+
+<div class="products-modal" id="viewProductModal">
+
+    <div class="products-modal-content">
+
+        <div class="products-modal-header">
+
+            <div>
+                <h2>Product Details</h2>
+                <p>View product information.</p>
+            </div>
+
+            <button
+                type="button"
+                class="products-modal-close"
+                id="viewProductModalClose">
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="products-details">
+
+            <div class="products-detail-item">
+                <span>Product ID</span>
+                <strong id="viewProductID">—</strong>
+            </div>
+
+            <div class="products-detail-item">
+                <span>Product Name</span>
+                <strong id="viewProductName">—</strong>
+            </div>
+
+            <div class="products-detail-item">
+                <span>Category</span>
+                <strong id="viewProductCategory">—</strong>
+            </div>
+
+            <div class="products-detail-item">
+                <span>Unit</span>
+                <strong id="viewProductUnit">—</strong>
+            </div>
+
+            <div class="products-detail-item">
+                <span>Cost Price</span>
+                <strong id="viewProductCost">—</strong>
+            </div>
+
+            <div class="products-detail-item">
+                <span>Selling Price</span>
+                <strong id="viewProductSelling">—</strong>
+            </div>
+
+            <div class="products-detail-item">
+                <span>Stock Quantity</span>
+                <strong id="viewProductStock">—</strong>
+            </div>
+
+            <div class="products-detail-item">
+                <span>Supplier</span>
+                <strong id="viewProductSupplier">—</strong>
+            </div>
+
+        </div>
+
+
+        <div class="products-modal-footer">
+
+            <button
+                type="button"
+                class="products-cancel-button"
+                id="viewProductClose">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     EDIT PRODUCT MODAL
+========================================================= -->
+
+<div class="products-modal" id="editProductModal">
+
+    <div class="products-modal-content">
+
+        <div class="products-modal-header">
+
+            <div>
+                <h2>Edit Product</h2>
+                <p>Update product information.</p>
+            </div>
+
+            <button
+                type="button"
+                class="products-modal-close"
+                id="editProductModalClose">
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            method="POST"
+            id="editProductForm"
+            class="products-form"
+        >
+
+            {% csrf_token %}
+
+            <div class="products-form-grid">
+
+                <!-- SUPPLIER -->
+                <div class="products-form-group full">
+
+                    <label for="editSupplier">
+                        Supplier
+                    </label>
+
+                    <select
+                        name="supplier"
+                        id="editSupplier"
+                        required
+                    >
+
+                        {% for supplier in suppliers %}
+
+                            <option value="{{ supplier.id }}">
+                                {{ supplier.supplier_name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- PRODUCT NAME -->
+                <div class="products-form-group full">
+
+                    <label for="editProductName">
+                        Product Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="product_name"
+                        id="editProductName"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CATEGORY -->
+                <div class="products-form-group">
+
+                    <label for="editCategory">
+                        Category
+                    </label>
+
+                    <select
+                        name="category"
+                        id="editCategory"
+                        required
+                    >
+
+                        {% for category in categories %}
+
+                            <option value="{{ category.0 }}">
+                                {{ category.1 }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- UNIT -->
+                <div class="products-form-group">
+
+                    <label for="editUnit">
+                        Unit
+                    </label>
+
+                    <select
+                        name="unit"
+                        id="editUnit"
+                        required
+                    >
+
+                        {% for unit in units %}
+
+                            <option value="{{ unit.0 }}">
+                                {{ unit.1 }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- COST PRICE -->
+                <div class="products-form-group">
+
+                    <label for="editCostPrice">
+                        Cost Price
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="cost_price"
+                        id="editCostPrice"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- SELLING PRICE -->
+                <div class="products-form-group">
+
+                    <label for="editSellingPrice">
+                        Selling Price
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="selling_price"
+                        id="editSellingPrice"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- STOCK -->
+                <div class="products-form-group">
+
+                    <label for="editStockQuantity">
+                        Stock Quantity
+                    </label>
+
+                    <input
+                        type="number"
+                        min="0"
+                        name="stock_quantity"
+                        id="editStockQuantity"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="products-modal-footer">
+
+                <button
+                    type="button"
+                    class="products-cancel-button"
+                    id="editProductCancel">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="products-save-button">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     ARCHIVE PRODUCT MODAL
+========================================================= -->
+<div class="products-modal" id="archiveProductModal">
+  <div class="products-modal-content">
+    <div class="products-modal-header"><div><h2>Archive Product</h2><p>Confirm product archiving.</p></div><button type="button" class="products-modal-close" id="archiveProductModalClose">×</button></div>
+    <div class="products-delete-body">
+      <div class="products-delete-icon"><span style="font-size:21px;color:#64748B;">▣</span></div>
+      <h3>Archive this product?</h3>
+      <p>You are about to archive <span class="products-delete-name" id="archiveProductName"></span>. The product will be removed from the active product list but its existing records will be preserved.</p>
+    </div>
+    <form method="POST" id="archiveProductForm">{% csrf_token %}<div class="products-delete-footer">
+      <button type="button" class="products-cancel-button" id="archiveProductCancel">Cancel</button>
+      <button type="submit" class="products-save-button">Archive Product</button>
+    </div></form>
+  </div>
+</div>
+
+<!-- =========================================================
+     ARCHIVED PRODUCTS MODAL
+========================================================= -->
+<div class="products-modal" id="archivedProductsModal">
+  <div class="products-modal-content" style="max-width:900px;">
+    <div class="products-modal-header"><div><h2>Archived Products</h2><p>View and restore products that are no longer active.</p></div><button type="button" class="products-modal-close" id="archivedProductsModalClose">×</button></div>
+    <div class="products-table-container" style="max-height:450px;margin:0 26px 20px;border:1px solid #E2E8F0;border-radius:8px;">
+      <table class="products-table" style="min-width:850px;"><thead><tr><th>ID</th><th>Product Name</th><th>Category</th><th>Unit</th><th>Selling Price</th><th>Supplier</th><th>Action</th></tr></thead><tbody>
+      {% for product in archived_products %}
+      <tr><td><span class="product-id">{{ product.productID }}</span></td><td><span class="product-name">{{ product.product_name }}</span></td><td>{{ product.category }}</td><td style="text-align:center;">{{ product.unit }}</td><td style="text-align:center;"><span class="product-price">₱{{ product.selling_price }}</span></td><td>{{ product.supplier }}</td><td><div class="products-actions"><form method="POST" action="{% url 'restore_product' product.id %}" style="margin:0;">{% csrf_token %}<button type="submit" class="products-save-button" style="height:32px;padding:0 13px;font-size:11px;">Restore</button></form></div></td></tr>
+      {% empty %}<tr><td colspan="7" class="products-empty">No archived products found.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    <div class="products-modal-footer"><button type="button" class="products-cancel-button" id="archivedProductsClose">Close</button></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =================================
+       HELPER
+    ================================= */
+
+    function openModal(modal) {
+        modal.classList.add("show");
+    }
+
+    function closeModal(modal) {
+        modal.classList.remove("show");
+    }
+
+
+    /* =================================
+       ADD PRODUCT
+    ================================= */
+
+    const addModal = document.getElementById("addProductModal");
+
+    const openAddProductButton =
+        document.getElementById("openAddProductModal");
+
+    if (openAddProductButton) {
+        openAddProductButton.addEventListener("click", function () {
+            openModal(addModal);
+        });
+    }
+
+    document
+        .getElementById("addProductModalClose")
+        .addEventListener("click", function () {
+            closeModal(addModal);
+        });
+
+    document
+        .getElementById("addProductCancel")
+        .addEventListener("click", function () {
+            closeModal(addModal);
+        });
+
+
+    /* =================================
+       VIEW PRODUCT
+    ================================= */
+
+    const viewModal = document.getElementById("viewProductModal");
+
+    document
+        .querySelectorAll(".view-product-button")
+        .forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                document.getElementById("viewProductID").textContent =
+                    button.dataset.id;
+
+                document.getElementById("viewProductName").textContent =
+                    button.dataset.name;
+
+                document.getElementById("viewProductCategory").textContent =
+                    button.dataset.category;
+
+                document.getElementById("viewProductUnit").textContent =
+                    button.dataset.unit;
+
+                document.getElementById("viewProductCost").textContent =
+                    "₱" + button.dataset.cost;
+
+                document.getElementById("viewProductSelling").textContent =
+                    "₱" + button.dataset.selling;
+
+                document.getElementById("viewProductStock").textContent =
+                    button.dataset.stock;
+
+                document.getElementById("viewProductSupplier").textContent =
+                    button.dataset.supplier;
+
+                openModal(viewModal);
+
+            });
+
+        });
+
+
+    document
+        .getElementById("viewProductModalClose")
+        .addEventListener("click", function () {
+            closeModal(viewModal);
+        });
+
+    document
+        .getElementById("viewProductClose")
+        .addEventListener("click", function () {
+            closeModal(viewModal);
+        });
+
+
+    /* =================================
+       EDIT PRODUCT
+    ================================= */
+
+    const editModal = document.getElementById("editProductModal");
+    const editForm = document.getElementById("editProductForm");
+
+    document
+        .querySelectorAll(".edit-product-button")
+        .forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                editForm.action =
+                    "{% url 'edit_product' 0 %}"
+                    .replace("/0/", "/" + button.dataset.id + "/");
+
+                document.getElementById("editSupplier").value =
+                    button.dataset.supplier;
+
+                document.getElementById("editProductName").value =
+                    button.dataset.name;
+
+                document.getElementById("editCategory").value =
+                    button.dataset.category;
+
+                document.getElementById("editUnit").value =
+                    button.dataset.unit;
+
+                document.getElementById("editCostPrice").value =
+                    button.dataset.cost;
+
+                document.getElementById("editSellingPrice").value =
+                    button.dataset.selling;
+
+                document.getElementById("editStockQuantity").value =
+                    button.dataset.stock;
+
+                openModal(editModal);
+
+            });
+
+        });
+
+
+    document
+        .getElementById("editProductModalClose")
+        .addEventListener("click", function () {
+            closeModal(editModal);
+        });
+
+    document
+        .getElementById("editProductCancel")
+        .addEventListener("click", function () {
+            closeModal(editModal);
+        });
+
+    /* =================================
+       ARCHIVE PRODUCT
+    ================================= */
+
+    const archiveModal = document.getElementById("archiveProductModal");
+    const archiveForm = document.getElementById("archiveProductForm");
+
+    document.querySelectorAll(".archive-product-button").forEach(function (button) {
+        button.addEventListener("click", function () {
+            archiveForm.action = "{% url 'archive_product' 0 %}".replace("/0/", "/" + button.dataset.id + "/");
+            document.getElementById("archiveProductName").textContent = button.dataset.name;
+            openModal(archiveModal);
+        });
+    });
+
+    document.getElementById("archiveProductModalClose").addEventListener("click", function () { closeModal(archiveModal); });
+    document.getElementById("archiveProductCancel").addEventListener("click", function () { closeModal(archiveModal); });
+
+    /* =================================
+       ARCHIVED PRODUCTS
+    ================================= */
+
+    const archivedProductsModal =
+        document.getElementById("archivedProductsModal");
+
+    const openArchivedProductsButton =
+        document.getElementById("openArchivedProductsModal");
+
+    if (openArchivedProductsButton) {
+        openArchivedProductsButton.addEventListener("click", function () {
+            openModal(archivedProductsModal);
+        });
+    }
+
+    document.getElementById("archivedProductsModalClose")
+        .addEventListener("click", function () {
+            closeModal(archivedProductsModal);
+        });
+
+    document.getElementById("archivedProductsClose")
+        .addEventListener("click", function () {
+            closeModal(archivedProductsModal);
+        });
+
+
+
+    /* =================================
+       SEARCH
+    ================================= */
+
+    const searchInput =
+        document.getElementById("productSearch");
+
+    const categoryFilter =
+        document.getElementById("productCategoryFilter");
+
+    const productRows =
+        document.querySelectorAll(".product-row");
+
+
+    function filterProducts() {
+
+        const search =
+            searchInput.value.toLowerCase().trim();
+
+        const category =
+            categoryFilter.value;
+
+
+        productRows.forEach(function (row) {
+
+            const name =
+                row.dataset.productName;
+
+            const rowCategory =
+                row.dataset.category;
+
+
+            const matchesSearch =
+                name.includes(search);
+
+            const matchesCategory =
+                category === "" ||
+                rowCategory === category;
+
+
+            if (matchesSearch && matchesCategory) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+
+        });
+
+    }
+
+
+    searchInput.addEventListener(
+        "input",
+        filterProducts
+    );
+
+    categoryFilter.addEventListener(
+        "change",
+        filterProducts
+    );
+
+
+    /* =================================
+       CLOSE WHEN CLICKING OUTSIDE
+    ================================= */
+
+    document
+        .querySelectorAll(".products-modal")
+        .forEach(function (modal) {
+
+            modal.addEventListener("click", function (event) {
+
+                if (event.target === modal) {
+                    closeModal(modal);
+                }
+
+            });
+
+        });
+
+
+    /* =================================
+       ESC KEY
+    ================================= */
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            document
+                .querySelectorAll(".products-modal.show")
+                .forEach(function (modal) {
+
+                    closeModal(modal);
+
+                });
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

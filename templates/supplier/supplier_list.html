@@ -1,0 +1,1242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* =========================================================
+       SUPPLIERS PAGE
+       ========================================================= */
+
+    .suppliers-page {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* =========================================================
+       TOP HEADER CARD
+       ========================================================= */
+
+    .suppliers-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        padding: 22px 24px;
+        margin-bottom: 18px;
+        box-sizing: border-box;
+    }
+
+    .suppliers-header h1 {
+        margin: 0 0 5px;
+        font-size: 26px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .suppliers-header p {
+        margin: 0;
+        font-size: 13px;
+        color: #64748B;
+    }
+
+    .suppliers-add-button {
+        border: none;
+        background: #2563EB;
+        color: #FFFFFF;
+        padding: 11px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: none;
+    }
+
+    .suppliers-add-button:hover,
+    .suppliers-add-button:focus,
+    .suppliers-add-button:active {
+        background: #2563EB;
+        color: #FFFFFF;
+        box-shadow: none;
+        outline: none;
+        transform: none;
+    }
+
+    /* =========================================================
+       SUPPLIERS CARD
+       ========================================================= */
+
+    .suppliers-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .suppliers-toolbar {
+        min-height: 80px;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        box-sizing: border-box;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .suppliers-toolbar-title h2 {
+        margin: 0 0 4px;
+        font-size: 19px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .suppliers-toolbar-title p {
+        margin: 0;
+        font-size: 12px;
+        color: #64748B;
+    }
+
+    .suppliers-filters {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .suppliers-search {
+        width: 270px;
+        height: 43px;
+        padding: 0 13px;
+        border: 1px solid #CBD5E1;
+        border-radius: 9px;
+        background: #FFFFFF;
+        color: #0F172A;
+        font-size: 13px;
+        box-sizing: border-box;
+        outline: none;
+    }
+
+    .suppliers-search::placeholder {
+        color: #94A3B8;
+    }
+
+    .suppliers-search:focus {
+        border-color: #94A3B8;
+        box-shadow: none;
+    }
+
+    /* =========================================================
+   SUPPLIER TABLE SCROLL AREA
+   ========================================================= */
+
+.suppliers-table-container {
+    max-height: 450px;
+    overflow-y: auto;
+    overflow-x: auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.suppliers-table-container::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.suppliers-table-container::-webkit-scrollbar-track {
+    background: #F8FAFC;
+}
+
+.suppliers-table-container::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
+}
+
+.suppliers-table-container::-webkit-scrollbar-thumb:hover {
+    background: #CBD5E1;
+}
+
+
+/* =========================================================
+   SUPPLIER TABLE
+   ========================================================= */
+
+.suppliers-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+
+/* =========================================================
+   TABLE HEADER
+   ========================================================= */
+
+.suppliers-table thead {
+    background: #F8FAFC !important;
+}
+
+.suppliers-table th {
+    height: 43px;
+    padding: 0 20px;
+    background: #F8FAFC !important;
+    border-bottom: 1px solid #E2E8F0;
+    color: #475569 !important;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   TABLE BODY
+   ========================================================= */
+
+.suppliers-table td {
+    height: 59px;
+    padding: 0 20px;
+    border-bottom: 1px solid #E2E8F0;
+    color: #334155;
+    font-size: 13px;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+
+.suppliers-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.suppliers-table tbody tr:hover {
+    background: #FAFCFF;
+}
+
+
+/* =========================================================
+   COLUMN WIDTHS
+   ========================================================= */
+
+.suppliers-table th:nth-child(1),
+.suppliers-table td:nth-child(1) {
+    width: 14%;
+}
+
+.suppliers-table th:nth-child(2),
+.suppliers-table td:nth-child(2) {
+    width: 24%;
+}
+
+.suppliers-table th:nth-child(3),
+.suppliers-table td:nth-child(3) {
+    width: 20%;
+}
+
+.suppliers-table th:nth-child(4),
+.suppliers-table td:nth-child(4) {
+    width: 28%;
+}
+
+.suppliers-table th:nth-child(5),
+.suppliers-table td:nth-child(5) {
+    width: 14%;
+    text-align: center;
+    vertical-align: middle;
+}
+
+    .supplier-id {
+        color: #64748B;
+        font-weight: 600;
+    }
+
+    .supplier-name {
+        color: #0F172A;
+        font-weight: 600;
+    }
+
+    .supplier-contact {
+        color: #475569;
+    }
+
+    .supplier-address {
+        color: #475569;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* =========================================================
+       ACTION ICONS
+       ========================================================= */
+
+    .suppliers-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+    }
+
+    .suppliers-action-button {
+        width: 18px;
+        height: 18px;
+        padding: 0 !important;
+        margin: 0;
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .suppliers-action-button:hover,
+    .suppliers-action-button:focus,
+    .suppliers-action-button:focus-visible,
+    .suppliers-action-button:active {
+        width: 18px;
+        height: 18px;
+        padding: 0 !important;
+        margin: 0;
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .suppliers-action-button img {
+        width: 17px;
+        height: 17px;
+        display: block;
+        object-fit: contain;
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+    }
+
+    .suppliers-action-button:hover img,
+    .suppliers-action-button:focus img,
+    .suppliers-action-button:focus-visible img,
+    .suppliers-action-button:active img {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+    }
+
+    /* =========================================================
+       EMPTY STATE
+       ========================================================= */
+
+    .suppliers-empty {
+        height: 120px;
+        text-align: center;
+        color: #64748B !important;
+        font-size: 13px !important;
+    }
+
+    /* =========================================================
+       MODALS
+       ========================================================= */
+
+    .suppliers-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(15, 23, 42, 0.42);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .suppliers-modal.show {
+        display: flex;
+    }
+
+    .suppliers-modal-content {
+        width: 100%;
+        max-width: 520px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        background: #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.20);
+        box-sizing: border-box;
+    }
+
+    .suppliers-modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 22px 26px 18px;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .suppliers-modal-header h2 {
+        margin: 0 0 5px;
+        font-size: 19px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .suppliers-modal-header p {
+        margin: 0;
+        font-size: 12px;
+        color: #64748B;
+    }
+
+    .suppliers-modal-close {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: #64748B;
+        font-size: 25px;
+        line-height: 30px;
+        cursor: pointer;
+        border-radius: 6px;
+    }
+
+    .suppliers-modal-close:hover,
+    .suppliers-modal-close:focus {
+        background: transparent;
+        color: #64748B;
+        outline: none;
+        box-shadow: none;
+    }
+
+    /* =========================================================
+       FORM
+       ========================================================= */
+
+    .suppliers-form {
+        padding: 20px 26px 22px;
+        box-sizing: border-box;
+    }
+
+    .suppliers-form-group {
+        margin-bottom: 17px;
+    }
+
+    .suppliers-form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .suppliers-form-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .suppliers-form-input,
+    .suppliers-form-textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        background: #FFFFFF;
+        color: #0F172A;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .suppliers-form-input {
+        height: 42px;
+        padding: 0 12px;
+    }
+
+    .suppliers-form-textarea {
+        min-height: 90px;
+        padding: 11px 12px;
+        resize: vertical;
+    }
+
+    .suppliers-form-input:focus,
+    .suppliers-form-textarea:focus {
+        border-color: #2563EB;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+    }
+
+    /* =========================================================
+       MODAL FOOTER / BUTTONS
+       ========================================================= */
+
+    .suppliers-modal-footer {
+        padding: 0 26px 22px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 9px;
+        box-sizing: border-box;
+    }
+
+    .suppliers-cancel-button,
+    .suppliers-save-button {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .suppliers-cancel-button {
+        border: 1px solid #CBD5E1;
+        background: #FFFFFF;
+        color: #475569;
+    }
+
+    .suppliers-cancel-button:hover,
+    .suppliers-cancel-button:focus {
+        background: #FFFFFF;
+        color: #475569;
+        outline: none;
+        box-shadow: none;
+    }
+
+    .suppliers-save-button {
+        border: 1px solid #2563EB;
+        background: #2563EB;
+        color: #FFFFFF;
+    }
+
+    .suppliers-save-button:hover,
+    .suppliers-save-button:focus {
+        background: #2563EB;
+        color: #FFFFFF;
+        outline: none;
+        box-shadow: none;
+    }
+
+    /* =========================================================
+       VIEW DETAILS
+       ========================================================= */
+
+    .suppliers-details {
+        padding: 20px 26px 8px;
+        box-sizing: border-box;
+    }
+
+    .suppliers-detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 12px 0;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .suppliers-detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .suppliers-detail-item span {
+        color: #64748B;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .suppliers-detail-item strong {
+        color: #0F172A;
+        font-size: 13px;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 900px) {
+        .suppliers-toolbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .suppliers-filters {
+            width: 100%;
+        }
+
+        .suppliers-search {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .suppliers-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .suppliers-add-button {
+            width: 100%;
+        }
+
+        .suppliers-modal {
+            padding: 12px;
+        }
+
+        .suppliers-modal-content {
+            max-height: calc(100vh - 24px);
+        }
+    }
+</style>
+
+
+<div class="suppliers-page">
+
+    <!-- =====================================================
+         TOP HEADER
+         ===================================================== -->
+
+    <div class="suppliers-header">
+
+        <div>
+            <h1>Suppliers</h1>
+            <p>Manage supplier information and contact details.</p>
+        </div>
+
+        {% if request.user.groups.all.0.name == "Admin" %}
+        <button
+            type="button"
+            class="suppliers-add-button"
+            id="openAddSupplierModal">
+            + Add Supplier
+        </button>
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         SUPPLIER TABLE CARD
+         ===================================================== -->
+
+    <div class="suppliers-card">
+
+        <div class="suppliers-toolbar">
+
+            <div class="suppliers-toolbar-title">
+                <h2>Suppliers</h2>
+                <p>Current supplier records</p>
+            </div>
+
+            <div class="suppliers-filters">
+
+                <input
+                    type="text"
+                    id="supplierSearch"
+                    class="suppliers-search"
+                    placeholder="Search suppliers..."
+                    autocomplete="off">
+
+            </div>
+
+        </div>
+
+
+        <div class="suppliers-table-container">
+
+            <table class="suppliers-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>SUPPLIER NAME</th>
+                        <th>CONTACT</th>
+                        <th>ADDRESS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="suppliersTableBody">
+
+                    {% for supplier in suppliers %}
+
+                    <tr
+                        class="supplier-row"
+                        data-search="
+                            {{ supplier.id }}
+                            {{ supplier.supplier_name }}
+                            {{ supplier.contact }}
+                            {{ supplier.address }}
+                        ">
+
+                        <td class="supplier-id">
+                            SUP{{ supplier.id|stringformat:"03d" }}
+                        </td>
+
+                        <td class="supplier-name">
+                            {{ supplier.supplier_name }}
+                        </td>
+
+                        <td class="supplier-contact">
+                            {{ supplier.contact }}
+                        </td>
+
+                        <td class="supplier-address">
+                            {{ supplier.address }}
+                        </td>
+
+                        <td>
+
+                            <div class="suppliers-actions">
+
+                                <!-- VIEW -->
+                                <button
+                                    type="button"
+                                    class="suppliers-action-button view-supplier-button"
+                                    data-id="{{ supplier.id }}"
+                                    data-name="{{ supplier.supplier_name }}"
+                                    data-contact="{{ supplier.contact }}"
+                                    data-address="{{ supplier.address }}"
+                                    title="View">
+
+                                    <img
+                                        src="{% static 'icons/view.svg' %}"
+                                        alt="View">
+                                </button>
+
+
+                                {% if request.user.groups.all.0.name == "Admin" %}
+                                <!-- EDIT -->
+                                <button
+                                    type="button"
+                                    class="suppliers-action-button edit-supplier-button"
+                                    data-id="{{ supplier.id }}"
+                                    data-name="{{ supplier.supplier_name }}"
+                                    data-contact="{{ supplier.contact }}"
+                                    data-address="{{ supplier.address }}"
+                                    title="Edit">
+
+                                    <img
+                                        src="{% static 'icons/edit.svg' %}"
+                                        alt="Edit">
+                                </button>
+
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="suppliers-empty">
+                            No suppliers found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     ADD SUPPLIER MODAL
+     ========================================================= -->
+
+<div class="suppliers-modal" id="addSupplierModal">
+
+    <div class="suppliers-modal-content">
+
+        <div class="suppliers-modal-header">
+
+            <div>
+                <h2>Add Supplier</h2>
+                <p>Add a new supplier to the system.</p>
+            </div>
+
+            <button
+                type="button"
+                class="suppliers-modal-close"
+                id="closeAddSupplierModal">
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            method="POST"
+            action="{% url 'add_supplier' %}"
+            class="suppliers-form">
+
+            {% csrf_token %}
+
+            <div class="suppliers-form-group">
+
+                <label class="suppliers-form-label">
+                    Supplier Name
+                </label>
+
+                <input
+                    type="text"
+                    name="supplier_name"
+                    class="suppliers-form-input"
+                    required>
+
+            </div>
+
+
+            <div class="suppliers-form-group">
+
+                <label class="suppliers-form-label">
+                    Contact
+                </label>
+
+                <input
+                    type="text"
+                    name="contact"
+                    class="suppliers-form-input"
+                    required>
+
+            </div>
+
+
+            <div class="suppliers-form-group">
+
+                <label class="suppliers-form-label">
+                    Address
+                </label>
+
+                <textarea
+                    name="address"
+                    class="suppliers-form-textarea"
+                    required></textarea>
+
+            </div>
+
+        </form>
+
+
+        <div class="suppliers-modal-footer">
+
+            <button
+                type="button"
+                class="suppliers-cancel-button"
+                id="cancelAddSupplier">
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="suppliers-save-button"
+                id="saveAddSupplier">
+                Save Supplier
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     VIEW SUPPLIER MODAL
+     ========================================================= -->
+
+<div class="suppliers-modal" id="viewSupplierModal">
+
+    <div class="suppliers-modal-content">
+
+        <div class="suppliers-modal-header">
+
+            <div>
+                <h2>Supplier Details</h2>
+                <p>View supplier information.</p>
+            </div>
+
+            <button
+                type="button"
+                class="suppliers-modal-close"
+                id="closeViewSupplierModal">
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="suppliers-details">
+
+            <div class="suppliers-detail-item">
+                <span>Supplier ID</span>
+                <strong id="viewSupplierId">—</strong>
+            </div>
+
+            <div class="suppliers-detail-item">
+                <span>Supplier Name</span>
+                <strong id="viewSupplierName">—</strong>
+            </div>
+
+            <div class="suppliers-detail-item">
+                <span>Contact</span>
+                <strong id="viewSupplierContact">—</strong>
+            </div>
+
+            <div class="suppliers-detail-item">
+                <span>Address</span>
+                <strong id="viewSupplierAddress">—</strong>
+            </div>
+
+        </div>
+
+
+        <div class="suppliers-modal-footer">
+
+            <button
+                type="button"
+                class="suppliers-cancel-button"
+                id="closeViewSupplierButton">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     EDIT SUPPLIER MODAL
+     ========================================================= -->
+
+<div class="suppliers-modal" id="editSupplierModal">
+
+    <div class="suppliers-modal-content">
+
+        <div class="suppliers-modal-header">
+
+            <div>
+                <h2>Edit Supplier</h2>
+                <p>Update supplier information.</p>
+            </div>
+
+            <button
+                type="button"
+                class="suppliers-modal-close"
+                id="closeEditSupplierModal">
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            method="POST"
+            id="editSupplierForm"
+            class="suppliers-form">
+
+            {% csrf_token %}
+
+            <div class="suppliers-form-group">
+
+                <label class="suppliers-form-label">
+                    Supplier Name
+                </label>
+
+                <input
+                    type="text"
+                    name="supplier_name"
+                    id="editSupplierName"
+                    class="suppliers-form-input"
+                    required>
+
+            </div>
+
+
+            <div class="suppliers-form-group">
+
+                <label class="suppliers-form-label">
+                    Contact
+                </label>
+
+                <input
+                    type="text"
+                    name="contact"
+                    id="editSupplierContact"
+                    class="suppliers-form-input"
+                    required>
+
+            </div>
+
+
+            <div class="suppliers-form-group">
+
+                <label class="suppliers-form-label">
+                    Address
+                </label>
+
+                <textarea
+                    name="address"
+                    id="editSupplierAddress"
+                    class="suppliers-form-textarea"
+                    required></textarea>
+
+            </div>
+
+        </form>
+
+
+        <div class="suppliers-modal-footer">
+
+            <button
+                type="button"
+                class="suppliers-cancel-button"
+                id="cancelEditSupplier">
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="suppliers-save-button"
+                id="saveEditSupplier">
+                Update Supplier
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* =========================================================
+       ELEMENTS
+       ========================================================= */
+
+    const addModal = document.getElementById('addSupplierModal');
+    const viewModal = document.getElementById('viewSupplierModal');
+    const editModal = document.getElementById('editSupplierModal');
+    const addForm = addModal.querySelector('form');
+    const editForm = document.getElementById('editSupplierForm');
+
+    const searchInput = document.getElementById('supplierSearch');
+
+
+    /* =========================================================
+       MODAL HELPERS
+       ========================================================= */
+
+    function openModal(modal) {
+        modal.classList.add('show');
+    }
+
+    function closeModal(modal) {
+        modal.classList.remove('show');
+    }
+
+
+    /* =========================================================
+       ADD SUPPLIER
+       ========================================================= */
+
+    const openAddSupplierButton = document.getElementById('openAddSupplierModal');
+
+    if (openAddSupplierButton) {
+        openAddSupplierButton.addEventListener('click', function () {
+            addForm.reset();
+            openModal(addModal);
+        });
+    }
+
+    document.getElementById('closeAddSupplierModal').addEventListener('click', function () {
+        closeModal(addModal);
+    });
+
+    document.getElementById('cancelAddSupplier').addEventListener('click', function () {
+        closeModal(addModal);
+    });
+
+    document.getElementById('saveAddSupplier').addEventListener('click', function () {
+
+        if (addForm.checkValidity()) {
+            addForm.submit();
+        } else {
+            addForm.reportValidity();
+        }
+
+    });
+
+
+    /* =========================================================
+       VIEW SUPPLIER
+       ========================================================= */
+
+    document.querySelectorAll('.view-supplier-button').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            document.getElementById('viewSupplierId').textContent =
+                'SUP' + String(this.dataset.id).padStart(3, '0');
+
+            document.getElementById('viewSupplierName').textContent =
+                this.dataset.name || '—';
+
+            document.getElementById('viewSupplierContact').textContent =
+                this.dataset.contact || '—';
+
+            document.getElementById('viewSupplierAddress').textContent =
+                this.dataset.address || '—';
+
+            openModal(viewModal);
+
+        });
+
+    });
+
+    document.getElementById('closeViewSupplierModal').addEventListener('click', function () {
+        closeModal(viewModal);
+    });
+
+    document.getElementById('closeViewSupplierButton').addEventListener('click', function () {
+        closeModal(viewModal);
+    });
+
+
+    /* =========================================================
+       EDIT SUPPLIER
+       ========================================================= */
+
+    document.querySelectorAll('.edit-supplier-button').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            const id = this.dataset.id;
+
+            editForm.action = "{% url 'edit_supplier' 0 %}".replace('/0/', '/' + id + '/');
+
+            document.getElementById('editSupplierName').value =
+                this.dataset.name || '';
+
+            document.getElementById('editSupplierContact').value =
+                this.dataset.contact || '';
+
+            document.getElementById('editSupplierAddress').value =
+                this.dataset.address || '';
+
+            openModal(editModal);
+
+        });
+
+    });
+
+    document.getElementById('closeEditSupplierModal').addEventListener('click', function () {
+        closeModal(editModal);
+    });
+
+    document.getElementById('cancelEditSupplier').addEventListener('click', function () {
+        closeModal(editModal);
+    });
+
+    document.getElementById('saveEditSupplier').addEventListener('click', function () {
+
+        if (editForm.checkValidity()) {
+            editForm.submit();
+        } else {
+            editForm.reportValidity();
+        }
+
+    });
+
+
+    /* =========================================================
+       SEARCH
+       ========================================================= */
+
+    searchInput.addEventListener('input', function () {
+
+        const searchValue = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('.supplier-row');
+
+        rows.forEach(function (row) {
+
+            const searchableText =
+                row.dataset.search.toLowerCase();
+
+            if (searchableText.includes(searchValue)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+
+        });
+
+    });
+
+
+    /* =========================================================
+       CLOSE MODALS WHEN CLICKING OUTSIDE
+       ========================================================= */
+
+    [addModal, viewModal, editModal].forEach(function (modal) {
+
+        modal.addEventListener('click', function (event) {
+
+            if (event.target === modal) {
+                closeModal(modal);
+            }
+
+        });
+
+    });
+
+
+    /* =========================================================
+       ESC KEY CLOSE
+       ========================================================= */
+
+    document.addEventListener('keydown', function (event) {
+
+        if (event.key === 'Escape') {
+            closeModal(addModal);
+            closeModal(viewModal);
+            closeModal(editModal);
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

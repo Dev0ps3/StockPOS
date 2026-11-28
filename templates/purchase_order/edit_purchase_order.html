@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Edit Purchase Order</h2>
+
+<hr>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <p>
+
+        Purchase Order Number
+
+        <br>
+
+        <input
+            type="text"
+            value="{{ purchase_order.purchase_orderID }}"
+            readonly
+        >
+
+    </p>
+
+    <p>
+
+        Supplier
+
+        <br>
+
+        <select name="supplier">
+
+            {% for supplier in suppliers %}
+
+            <option
+                value="{{ supplier.id }}"
+                {% if supplier.id == purchase_order.supplier.id %}
+                selected
+                {% endif %}
+            >
+
+                {{ supplier.supplier_name }}
+
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </p>
+
+    <button type="submit">
+
+        Save Changes
+
+    </button>
+
+</form>
+
+{% endblock %}

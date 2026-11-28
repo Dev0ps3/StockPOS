@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Edit Supplier</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <p>
+        Supplier Name<br>
+        <input
+            type="text"
+            name="supplier_name"
+            value="{{ supplier.supplier_name }}"
+        >
+    </p>
+
+    <p>
+        Contact<br>
+        <input
+            type="text"
+            name="contact"
+            value="{{ supplier.contact }}"
+        >
+    </p>
+
+    <p>
+        Address<br>
+        <textarea name="address">{{ supplier.address }}</textarea>
+    </p>
+
+    <button type="submit">
+
+        Update Supplier
+
+    </button>
+
+</form>
+
+{% endblock %}

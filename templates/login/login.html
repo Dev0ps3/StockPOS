@@ -1,0 +1,247 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | StockPOS</title>
+
+    <link
+    rel="icon"
+    type="image/svg+xml"
+    href="{% static 'icons/favicon.png' %}"
+>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/style.css' %}"
+    >
+</head>
+
+<body class="login-page">
+
+    <div class="login-background">
+
+        <!-- Decorative shapes -->
+        <div class="login-shape login-shape-one"></div>
+        <div class="login-shape login-shape-two"></div>
+
+        <div class="login-container">
+
+            <!-- LEFT BRANDING -->
+            <div class="login-brand-panel">
+
+                <div class="login-brand-content">
+
+                    <img
+                        src="{% static 'icons/StockPOS-Logo.svg' %}"
+                        alt="StockPOS"
+                        class="login-logo-image"
+                    >
+
+                    <div class="login-brand-line"></div>
+
+                    <p class="login-brand-description">
+                        Manage your products, inventory, sales,
+                        suppliers, and transactions in one
+                        centralized system.
+                    </p>
+
+                </div>
+
+                <div class="login-brand-footer">
+                    <span>StockPOS Management System</span>
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT LOGIN PANEL -->
+            <div class="login-form-panel">
+
+                <div class="login-form-content">
+
+                    <div class="login-heading">
+
+                        <h2>Welcome Back</h2>
+
+                        <p>
+                            Sign in to continue to StockPOS
+                        </p>
+
+                    </div>
+
+
+                    {% if error %}
+                        <div class="login-error">
+                            <img
+                                src="{% static 'icons/error.svg' %}"
+                                alt=""
+                            >
+
+                            <span>{{ error }}</span>
+                        </div>
+                    {% endif %}
+
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+
+                        <!-- USERNAME -->
+                        <div class="login-field">
+
+                            <label for="username">
+                                Username
+                            </label>
+
+                            <div class="login-input-wrapper">
+
+                                <img
+                                    src="{% static 'icons/users.svg' %}"
+                                    alt=""
+                                    class="login-input-icon"
+                                >
+
+                                <input
+                                    type="text"
+                                    id="username"
+                                    name="username"
+                                    placeholder="Enter your username"
+                                    required
+                                    autofocus
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PASSWORD -->
+                        <div class="login-field">
+
+                            <label for="password">
+                                Password
+                            </label>
+
+                            <div class="login-input-wrapper">
+
+                                <img
+                                    src="{% static 'icons/lock.svg' %}"
+                                    alt=""
+                                    class="login-input-icon"
+                                >
+
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- LOGIN BUTTON -->
+                        <button
+    type="submit"
+    class="login-button"
+>
+    <span>Login</span>
+
+    <svg
+        class="login-button-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+        <path
+            d="M13 5H19C19.55 5 20 5.45 20 6V18C20 18.55 19.55 19 19 19H13"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        />
+
+        <path
+            d="M4 12H15"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+        />
+
+        <path
+            d="M11 8L15 12L11 16"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        />
+    </svg>
+</button>
+
+                    </form>
+
+
+                    <div class="login-footer">
+                        <span>StockPOS</span>
+                        <span>•</span>
+                        <span>Inventory & POS Management</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+        passwordToggle.addEventListener('click', function () {
+
+            const isPassword =
+                passwordInput.type === 'password';
+
+            passwordInput.type =
+                isPassword ? 'text' : 'password';
+
+            passwordToggle.setAttribute(
+                'aria-label',
+                isPassword
+                    ? 'Hide password'
+                    : 'Show password'
+            );
+
+        });
+
+        const loginForm =
+        document.querySelector('.login-form-content form');
+
+    const loginButton =
+        document.querySelector('.login-button');
+
+
+    loginForm.addEventListener('submit', function () {
+
+        loginButton.classList.add('loading');
+
+        loginButton.querySelector('span').textContent =
+            'Signing in...';
+
+    });
+
+    </script>
+
+</body>
+
+</html>

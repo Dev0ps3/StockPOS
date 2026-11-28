@@ -1,0 +1,669 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="inventory-page">
+
+    <div class="inventory-header">
+
+        <div>
+            <h1>Inventory</h1>
+            <p>Monitor stock levels and manage product inventory.</p>
+        </div>
+
+        <button
+            class="inventory-movement-button"
+            type="button"
+        >
+            Stock Movements
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         INVENTORY KPIs
+         ===================================================== -->
+
+    <div class="inventory-kpis">
+
+        <div class="inventory-kpi">
+            <span class="inventory-kpi-label">
+                Total Products
+            </span>
+            <strong>{{ total_products }}</strong>
+        </div>
+
+        <div class="inventory-kpi">
+            <span class="inventory-kpi-label">
+                Total Units
+            </span>
+            <strong>{{ total_units }}</strong>
+        </div>
+
+        <div class="inventory-kpi">
+            <span class="inventory-kpi-label">
+                Low Stock
+            </span>
+            <strong>{{ low_stock }}</strong>
+        </div>
+
+        <div class="inventory-kpi">
+            <span class="inventory-kpi-label">
+                Out of Stock
+            </span>
+            <strong>{{ out_of_stock }}</strong>
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PRODUCTS
+         ===================================================== -->
+
+    <div class="inventory-card">
+
+        <div class="inventory-toolbar">
+
+            <div>
+                <h2>Products</h2>
+                <p>Current stock levels</p>
+            </div>
+
+
+            <div class="inventory-filters">
+
+                <!-- SEARCH -->
+                <input
+                    type="text"
+                    id="inventorySearch"
+                    placeholder="Search products..."
+                >
+
+
+                <!-- CATEGORY -->
+                <select id="inventoryCategoryFilter">
+
+                    <option value="">
+                        All Categories
+                    </option>
+
+                    <option value="Cement">
+                        Cement
+                    </option>
+
+                    <option value="Steel">
+                        Steel
+                    </option>
+
+                    <option value="Paint">
+                        Paint
+                    </option>
+
+                    <option value="Plumbing">
+                        Plumbing
+                    </option>
+
+                    <option value="Electrical">
+                        Electrical
+                    </option>
+
+                    <option value="Tools">
+                        Tools
+                    </option>
+
+                    <option value="Lumber">
+                        Lumber
+                    </option>
+
+                    <option value="Hardware Accessories">
+                        Hardware Accessories
+                    </option>
+
+                </select>
+
+
+                <!-- STATUS -->
+                <select id="inventoryStatusFilter">
+
+                    <option value="">
+                        All Statuses
+                    </option>
+
+                    <option value="normal">
+                        In Stock
+                    </option>
+
+                    <option value="low">
+                        Low Stock
+                    </option>
+
+                    <option value="out">
+                        Out of Stock
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             PRODUCT TABLE
+             ===================================================== -->
+
+        <div class="inventory-table-container">
+
+            <table class="inventory-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Supplier</th>
+                        <th>Category</th>
+                        <th>Unit</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for product in products %}
+
+                    <tr class="inventory-product-row">
+
+                        <td>
+
+                            <strong>
+                                {{ product.product_name }}
+                            </strong>
+
+                            <span class="inventory-product-id">
+                                {{ product.productID }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+                            {{ product.supplier.supplier_name }}
+                        </td>
+
+
+                        <td>
+                            {{ product.category }}
+                        </td>
+
+
+                        <td>
+                            {{ product.unit }}
+                        </td>
+
+
+                        <td>
+                            {{ product.stock_quantity }}
+                        </td>
+
+
+                        <td>
+
+                            {% if product.stock_quantity == 0 %}
+
+                                <span class="inventory-status out">
+                                    Out of Stock
+                                </span>
+
+                            {% elif product.stock_quantity <= 10 %}
+
+                                <span class="inventory-status low">
+                                    Low Stock
+                                </span>
+
+                            {% else %}
+
+                                <span class="inventory-status normal">
+                                    In Stock
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="6"
+                            class="inventory-empty"
+                        >
+                            No products found.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     STOCK MOVEMENT MODAL
+     ========================================================= -->
+
+<div
+    class="inventory-movement-modal"
+    id="inventoryMovementModal"
+>
+
+    <div class="inventory-movement-modal-content">
+
+        <div class="inventory-movement-modal-header">
+
+            <div>
+
+                <h2>Stock Movements</h2>
+
+                <p>
+                    Complete history of inventory changes
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="inventory-movement-close"
+                id="inventoryMovementClose"
+            >
+                &times;
+            </button>
+
+        </div>
+
+
+        <div class="inventory-movement-table-container">
+
+            <table class="inventory-movement-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Type</th>
+                        <th>Qty</th>
+                        <th>Before</th>
+                        <th>After</th>
+                        <th>Source</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for movement in movements %}
+
+                    <tr>
+
+                        <td>
+                            {{ movement.date_created|date:"M d, Y h:i A" }}
+                        </td>
+
+
+                        <td>
+
+                            <strong>
+                                {{ movement.product.product_name }}
+                            </strong>
+
+                            <span class="inventory-product-id">
+                                {{ movement.product.productID }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if movement.movement_type == 'IN' %}
+
+                                <span class="inventory-movement-type in">
+                                    IN
+                                </span>
+
+                            {% else %}
+
+                                <span class="inventory-movement-type out">
+                                    OUT
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+                            {{ movement.quantity }}
+                        </td>
+
+
+                        <td>
+                            {{ movement.stock_before }}
+                        </td>
+
+
+                        <td>
+                            {{ movement.stock_after }}
+                        </td>
+
+
+                        <td>
+                            {{ movement.source }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="7"
+                            class="inventory-empty"
+                        >
+                            No stock movements recorded yet.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+
+    /* =====================================================
+       STOCK MOVEMENTS MODAL
+       ===================================================== */
+
+    const modal =
+        document.getElementById(
+            'inventoryMovementModal'
+        );
+
+    const openButton =
+        document.querySelector(
+            '.inventory-movement-button'
+        );
+
+    const closeButton =
+        document.getElementById(
+            'inventoryMovementClose'
+        );
+
+
+    if (
+        modal &&
+        openButton &&
+        closeButton
+    ) {
+
+        openButton.addEventListener(
+            'click',
+            function () {
+
+                modal.style.display = 'flex';
+
+            }
+        );
+
+
+        closeButton.addEventListener(
+            'click',
+            function () {
+
+                modal.style.display = 'none';
+
+            }
+        );
+
+
+        modal.addEventListener(
+            'click',
+            function (event) {
+
+                if (event.target === modal) {
+
+                    modal.style.display = 'none';
+
+                }
+
+            }
+        );
+
+
+        document.addEventListener(
+            'keydown',
+            function (event) {
+
+                if (event.key === 'Escape') {
+
+                    modal.style.display = 'none';
+
+                }
+
+            }
+        );
+
+    }
+
+
+
+    /* =====================================================
+       INVENTORY FILTERS
+       ===================================================== */
+
+    const searchInput =
+        document.getElementById(
+            'inventorySearch'
+        );
+
+    const categoryFilter =
+        document.getElementById(
+            'inventoryCategoryFilter'
+        );
+
+    const statusFilter =
+        document.getElementById(
+            'inventoryStatusFilter'
+        );
+
+    const productRows =
+        document.querySelectorAll(
+            '.inventory-product-row'
+        );
+
+
+    function filterProducts() {
+
+        const searchTerm =
+            searchInput
+                ? searchInput.value
+                    .toLowerCase()
+                    .trim()
+                : '';
+
+
+        const selectedCategory =
+            categoryFilter
+                ? categoryFilter.value
+                : '';
+
+
+        const selectedStatus =
+            statusFilter
+                ? statusFilter.value
+                : '';
+
+
+        productRows.forEach(
+            function (row) {
+
+                const productName =
+                    row
+                        .querySelector(
+                            'td:nth-child(1)'
+                        )
+                        ?.innerText
+                        .toLowerCase()
+                        || '';
+
+
+                const supplierName =
+                    row
+                        .querySelector(
+                            'td:nth-child(2)'
+                        )
+                        ?.innerText
+                        .toLowerCase()
+                        || '';
+
+
+                const productId =
+                    row
+                        .querySelector(
+                            '.inventory-product-id'
+                        )
+                        ?.innerText
+                        .toLowerCase()
+                        || '';
+
+
+                const category =
+                    row
+                        .querySelector(
+                            'td:nth-child(3)'
+                        )
+                        ?.innerText
+                        .trim()
+                        || '';
+
+
+                const statusElement =
+                    row.querySelector(
+                        '.inventory-status'
+                    );
+
+
+                const matchesSearch =
+                    productName.includes(searchTerm) ||
+                    supplierName.includes(searchTerm) ||
+                    productId.includes(searchTerm);
+
+
+                const matchesCategory =
+                    selectedCategory === '' ||
+                    category === selectedCategory;
+
+
+                const matchesStatus =
+                    selectedStatus === '' ||
+                    (
+                        statusElement &&
+                        statusElement.classList.contains(
+                            selectedStatus
+                        )
+                    );
+
+
+                if (
+                    matchesSearch &&
+                    matchesCategory &&
+                    matchesStatus
+                ) {
+
+                    row.style.display = '';
+
+                } else {
+
+                    row.style.display = 'none';
+
+                }
+
+            }
+        );
+
+    }
+
+
+
+    if (searchInput) {
+
+        searchInput.addEventListener(
+            'input',
+            filterProducts
+        );
+
+    }
+
+
+    if (categoryFilter) {
+
+        categoryFilter.addEventListener(
+            'change',
+            filterProducts
+        );
+
+    }
+
+
+    if (statusFilter) {
+
+        statusFilter.addEventListener(
+            'change',
+            filterProducts
+        );
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

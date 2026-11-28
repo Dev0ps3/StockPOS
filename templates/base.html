@@ -1,0 +1,342 @@
+{% load static %}
+{% load active_tags %}
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>StockPOS</title>
+
+    <link
+    rel="icon"
+    type="image/svg+xml"
+    href="{% static 'icons/favicon.png' %}"
+>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/style.css' %}"
+    >
+
+    <style>
+    /* =========================================================
+       ACCESS RESTRICTED MODAL
+       ========================================================= */
+
+    .access-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .access-modal-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .access-modal {
+        width: 420px;
+        max-width: calc(100% - 40px);
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 30px 30px 26px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.20);
+        transform: translateY(-10px) scale(0.98);
+        transition: transform 0.2s ease;
+    }
+
+    .access-modal-overlay.show .access-modal {
+        transform: translateY(0) scale(1);
+    }
+
+    .access-modal-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        background: #fef3c7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+    }
+
+    .access-modal h3 {
+        margin: 0 0 10px;
+        color: #0f172a;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .access-modal p {
+        margin: 0 auto 22px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+        max-width: 330px;
+    }
+
+    .access-modal-button {
+        border: none;
+        background: #0f172a;
+        color: #ffffff;
+        min-width: 100px;
+        padding: 10px 22px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .access-modal-button:hover {
+        background: #1e293b;
+    }
+</style>
+</head>
+
+
+<body>
+
+    <div class="sidebar">
+
+        <!-- STOCKPOS BRAND -->
+        <div class="sidebar-brand">
+            <img
+                src="{% static 'icons/StockPOS-Logo.svg' %}"
+                alt="StockPOS"
+                class="stockpos-logo"
+            >
+        </div>
+
+
+        <!-- MAIN -->
+        <h4>Main</h4>
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="{% active 'dashboard' %}"
+        >
+            <img
+                src="{% static 'icons/dashboard.svg' %}"
+                alt=""
+            >
+            <span>Dashboard</span>
+        </a>
+
+
+    <!-- TRANSACTIONS -->
+    <h4>Transactions</h4>
+
+    <a
+        href="{% url 'sales_pos' %}"
+        class="{% if request.resolver_match.url_name == 'sales_pos' %}active{% endif %}"
+    >
+        <img
+            src="{% static 'icons/sales.svg' %}"
+            alt=""
+        >
+        <span>Sales</span>
+    </a>
+
+    <a
+        href="{% url 'purchase_order_list' %}"
+        class="{% if request.resolver_match.url_name == 'purchase_order_list' or request.resolver_match.url_name == 'purchase_order_detail' or request.resolver_match.url_name == 'add_purchase_order' or request.resolver_match.url_name == 'add_purchase_order_item' or request.resolver_match.url_name == 'edit_purchase_order_item' or request.resolver_match.url_name == 'delete_purchase_order_item' %}active{% endif %}"
+    >
+        <img
+            src="{% static 'icons/purchase-orders.svg' %}"
+            alt=""
+        >
+        <span>Purchase Orders</span>
+    </a>
+
+    <a
+        href="{% url 'delivery_list' %}"
+        class="{% if request.resolver_match.url_name == 'delivery_list' or request.resolver_match.url_name == 'delivery_detail' %}active{% endif %}"
+    >
+        <img
+            src="{% static 'icons/delivery.svg' %}"
+            alt=""
+        >
+        <span>Deliveries</span>
+    </a>
+
+
+    <!-- CATALOG -->
+    <h4>Catalog</h4>
+
+    <a
+        href="{% url 'product_list' %}"
+        class="{% if '/products/' in request.path %}active{% endif %}"
+    >
+        <img
+            src="{% static 'icons/products.svg' %}"
+            alt=""
+        >
+        <span>Products</span>
+    </a>
+
+    <a href="{% url 'inventory' %}"
+        class="{% if '/inventory/' in request.path %}active{% endif %}"
+    >
+        <img
+            src="{% static 'icons/inventory.svg' %}"
+            alt=""
+        >
+        <span>Inventory</span>
+    </a>
+
+    <a
+        href="{% url 'supplier_list' %}"
+        class="{% if '/suppliers/' in request.path %}active{% endif %}"
+    >
+        <img
+            src="{% static 'icons/suppliers.svg' %}"
+            alt=""
+        >
+        <span>Suppliers</span>
+    </a>
+
+
+    <!-- REPORTS -->
+    <h4>Reports</h4>
+
+    <a href="{% url 'reports' %}"
+        class="{% if '/reports/' in request.path %}active{% endif %}">
+        <img
+            src="{% static 'icons/reports.svg' %}"
+            alt=""
+        >
+        <span>Reports</span>
+    </a>
+
+
+    <!-- SYSTEM -->
+    <h4>System</h4>
+
+    <a href="{% url 'user_list' %}"
+        class="{% if '/users/' in request.path %}active{% endif %}">
+        <img
+            src="{% static 'icons/users.svg' %}"
+            alt=""
+        >
+        <span>Users</span>
+    </a>
+
+    <a href="{% url 'backup_list' %}"
+        class="{% if '/backup/' in request.path %}active{% endif %}">
+        <img
+            src="{% static 'icons/backup.svg' %}"
+            alt=""
+        >
+        <span>Backup</span>
+    </a>
+
+</div>
+
+ 
+    <div class="main-content">
+
+
+        <div class="user-menu">
+            <button type="button" class="user-info" id="userMenuButton">
+                <img src="{% static 'icons/users.svg' %}" alt="">
+                <span>{{ request.user.username }}</span>
+                <img src="{% static 'icons/down.svg' %}" alt="" class="user-chevron">
+            </button>
+
+            <div class="user-dropdown" id="userDropdown">
+                <a href="{% url 'logout' %}">Logout</a>
+            </div>
+        </div>
+
+
+        {% block content %}
+        {% endblock %}
+
+        {% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'warning' %}
+            <div class="access-modal-overlay" id="accessRestrictedModal">
+                <div class="access-modal">
+                    <div class="access-modal-icon">
+                        🔒
+                    </div>
+
+                    <h3>Access Restricted</h3>
+
+                    <p>
+                        {{ message }}
+                    </p>
+
+                    <button
+                        type="button"
+                        class="access-modal-button"
+                        id="accessModalOkay"
+                    >
+                        OK
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+
+    </div>
+
+    <script>
+        const userMenuButton = document.getElementById('userMenuButton');
+        const userDropdown = document.getElementById('userDropdown');
+
+        userMenuButton.addEventListener('click', function (event) {
+            event.stopPropagation();
+            userDropdown.classList.toggle('show');
+        });
+
+        document.addEventListener('click', function () {
+            userDropdown.classList.remove('show');
+        });
+    </script>
+    <script>
+    const accessRestrictedModal =
+        document.getElementById('accessRestrictedModal');
+
+    const accessModalOkay =
+        document.getElementById('accessModalOkay');
+
+    if (accessRestrictedModal && accessModalOkay) {
+        setTimeout(function () {
+            accessRestrictedModal.classList.add('show');
+        }, 50);
+
+        accessModalOkay.addEventListener('click', function () {
+            accessRestrictedModal.classList.remove('show');
+        });
+
+        accessRestrictedModal.addEventListener('click', function (event) {
+            if (event.target === accessRestrictedModal) {
+                accessRestrictedModal.classList.remove('show');
+            }
+        });
+    }
+</script>
+
+</body>
+
+</html>

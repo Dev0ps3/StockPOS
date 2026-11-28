@@ -1,0 +1,6358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   POS — CLEAN ONE-FRAME REDESIGN
+   ========================================================= */
+
+/* ---------- PAGE / VIEWPORT ---------- */
+
+@media (min-width: 1001px) {
+
+    .main-content:has(.pos-page) {
+        height: 100vh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        box-sizing: border-box !important;
+    }
+
+    .main-content:has(.pos-page) .main-header {
+        flex: 0 0 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+
+        margin-bottom: 8px !important;
+    }
+
+    .main-content:has(.pos-page) .pos-page {
+        flex: 1 1 auto !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        overflow: hidden !important;
+
+        box-sizing: border-box !important;
+    }
+
+}
+
+
+/* =========================================================
+   POS PAGE
+   ========================================================= */
+
+.pos-page {
+    width: 100%;
+    height: 100%;
+
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+
+    padding: 4px 0 8px;
+}
+
+
+/* =========================================================
+   POS HEADER
+   ========================================================= */
+
+.pos-header {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+}
+
+.pos-header h1 {
+    margin: 0;
+
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 700;
+
+    color: #111;
+}
+
+.pos-header p {
+    margin: 3px 0 0;
+
+    color: #777;
+
+    font-size: 13px;
+    line-height: 17px;
+}
+
+
+/* =========================================================
+   ERROR
+   ========================================================= */
+
+.pos-error {
+    flex: 0 0 auto;
+
+    margin-bottom: 8px;
+
+    padding: 8px 12px;
+
+    border: 1px solid #efb5b5;
+    border-radius: 8px;
+
+    background: #fff0f0;
+    color: #a00000;
+
+    font-size: 12px;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   MAIN POS LAYOUT
+   ========================================================= */
+
+.pos-layout {
+    flex: 1 1 auto;
+
+    min-height: 0;
+
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+
+    gap: 18px;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   SHARED PANELS
+   ========================================================= */
+
+.pos-products,
+.pos-cart {
+    min-width: 0;
+    min-height: 0;
+
+    background: #fff;
+
+    border: 1px solid #e3e6eb;
+    border-radius: 12px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   PRODUCTS PANEL
+   ========================================================= */
+
+.pos-products {
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    padding: 14px 16px;
+}
+
+.products-header {
+    flex: 0 0 auto;
+
+    margin-bottom: 9px;
+}
+
+.products-header h2 {
+    margin: 0;
+
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 700;
+
+    color: #111;
+}
+
+
+/* =========================================================
+   SEARCH + CATEGORY
+   ========================================================= */
+
+.product-tools {
+    flex: 0 0 auto;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 205px;
+
+    gap: 10px;
+
+    margin-bottom: 7px;
+}
+
+.product-search,
+.product-category {
+    width: 100%;
+    height: 38px;
+
+    padding: 7px 11px;
+
+    border: 1px solid #d7dbe1;
+    border-radius: 8px;
+
+    background: #fff;
+
+    color: #222;
+
+    font-size: 13px;
+
+    outline: none;
+
+    box-sizing: border-box;
+}
+
+.product-search::placeholder {
+    color: #999;
+}
+
+.product-search:focus,
+.product-category:focus {
+    border-color: #0320c9;
+
+    box-shadow:
+        0 0 0 2px rgba(3, 32, 201, 0.08);
+}
+
+
+/* =========================================================
+   RESULT COUNT
+   ========================================================= */
+
+.product-results-count {
+    flex: 0 0 auto;
+
+    margin: 0 0 7px;
+
+    color: #888;
+
+    font-size: 11px;
+    line-height: 15px;
+}
+
+
+/* =========================================================
+   PRODUCT LIST FRAME
+   ========================================================= */
+
+.product-list-frame {
+    flex: 1 1 auto;
+
+    min-height: 0;
+
+    border: 1px solid #d9dee5;
+    border-radius: 11px;
+
+    overflow: hidden;
+
+    background: #fff;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   PRODUCT LIST
+   ========================================================= */
+
+.product-list {
+    width: 100%;
+    height: 100%;
+
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   PRODUCT TABLE
+   ========================================================= */
+
+.product-list-header,
+.product-list-row {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        120px
+        135px;
+
+    align-items: center;
+
+    gap: 12px;
+
+    box-sizing: border-box;
+}
+
+
+/* ---------- TABLE HEADER ---------- */
+
+.product-list-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    min-height: 38px;
+
+    padding: 9px 14px;
+
+    background: #f7f8fa;
+
+    border-bottom: 1px solid #e1e5eb;
+
+    color: #666;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.3px;
+}
+
+
+/* ---------- PRODUCT ROW ---------- */
+
+.product-list-row {
+    min-height: 61px;
+
+    padding: 9px 14px;
+
+    border-bottom: 1px solid #eeeeee;
+
+    cursor: pointer;
+
+    transition:
+        background 0.12s ease,
+        opacity 0.12s ease;
+}
+
+.product-list-row:last-child {
+    border-bottom: none;
+}
+
+.product-list-row:hover {
+    background: #f7f8ff;
+}
+
+.product-list-row.product-unavailable {
+    cursor: not-allowed;
+}
+
+.product-list-row.product-unavailable:hover {
+    background: #fff8f8;
+}
+
+
+/* =========================================================
+   PRODUCT NAME
+   ========================================================= */
+
+.product-list-name {
+    min-width: 0;
+}
+
+.product-name-main {
+    min-width: 0;
+
+    color: #222;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    line-height: 17px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.product-supplier {
+    margin-top: 2px;
+
+    color: #888;
+
+    font-size: 10px;
+    line-height: 14px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* =========================================================
+   PRODUCT PRICE
+   ========================================================= */
+
+.product-list-price {
+    color: #0320c9;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   PRODUCT STOCK
+   ========================================================= */
+
+.product-list-stock {
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.stock-status {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 4px;
+}
+
+.stock-status-dot {
+    font-size: 8px;
+}
+
+.stock-normal {
+    color: #218739;
+}
+
+.stock-low {
+    color: #c47a00;
+}
+
+.stock-out {
+    color: #d00000;
+}
+
+
+/* =========================================================
+   EMPTY PRODUCT RESULTS
+   ========================================================= */
+
+.product-list-empty {
+    padding: 32px 20px;
+
+    text-align: center;
+
+    color: #888;
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   CURRENT SALE PANEL
+   ========================================================= */
+
+.pos-cart {
+    min-height: 0;
+
+    padding: 12px;
+
+    display: grid;
+
+    /*
+       The cart is the FLEXIBLE area.
+
+       Everything below it stays visible:
+       - Discount
+       - Totals
+       - Payment method
+       - Cash
+       - Process Payment
+    */
+
+    grid-template-rows:
+        27px
+        52px
+        minmax(125px, 1fr)
+        48px
+        70px
+        22px
+        72px
+        40px;
+
+    gap: 5px;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   CURRENT SALE TITLE
+   ========================================================= */
+
+.pos-cart h2 {
+    margin: 0;
+
+    color: #111;
+
+    font-size: 21px;
+    line-height: 27px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   LABELS
+   ========================================================= */
+
+.pos-cart label {
+    display: block;
+
+    margin: 0 0 3px;
+
+    color: #333;
+
+    font-size: 11px;
+    line-height: 14px;
+
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   CUSTOMER
+   ========================================================= */
+
+.customer-field {
+    min-height: 0;
+
+    margin: 0;
+
+    box-sizing: border-box;
+}
+
+.customer-field input,
+.discount-field input {
+    width: 100%;
+
+    height: 34px;
+
+    padding: 6px 9px;
+
+    border: 1px solid #d7dbe1;
+    border-radius: 7px;
+
+    background: #fff;
+
+    color: #222;
+
+    font-size: 13px;
+
+    outline: none;
+
+    box-sizing: border-box;
+}
+
+.customer-field input:focus,
+.discount-field input:focus {
+    border-color: #0320c9;
+
+    box-shadow:
+        0 0 0 2px rgba(3, 32, 201, 0.08);
+}
+
+
+/* =========================================================
+   CART ITEMS
+   ========================================================= */
+
+.cart-items {
+    min-height: 0;
+
+    height: 100%;
+
+    margin: 0;
+
+    padding: 0 3px 0 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   EMPTY CART
+   ========================================================= */
+
+.empty-cart {
+    width: 100%;
+    height: 100%;
+
+    min-height: 80px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 12px;
+
+    border: 1px dashed #d3d7dc;
+    border-radius: 8px;
+
+    color: #888;
+
+    font-size: 11px;
+
+    text-align: center;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   CART ROW
+   ========================================================= */
+
+.cart-row {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        72px;
+
+    align-items: center;
+
+    gap: 7px;
+
+    min-height: 52px;
+
+    padding: 6px 2px;
+
+    border-bottom: 1px solid #eeeeee;
+
+    box-sizing: border-box;
+}
+
+.cart-row:last-child {
+    border-bottom: none;
+}
+
+.cart-row > div:first-child {
+    min-width: 0;
+}
+
+
+/* =========================================================
+   CART PRODUCT
+   ========================================================= */
+
+.cart-product-name {
+    color: #222;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    line-height: 15px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cart-unit-price {
+    margin-top: 2px;
+
+    color: #888;
+
+    font-size: 10px;
+    line-height: 13px;
+}
+
+
+/* =========================================================
+   REMOVE ITEM
+   ========================================================= */
+
+.remove-item {
+    display: block;
+
+    margin: 1px 0 0;
+
+    padding: 0;
+
+    border: none;
+
+    background: transparent;
+
+    color: #aaa;
+
+    font-size: 9px;
+
+    cursor: pointer;
+}
+
+.remove-item:hover {
+    color: #d00000;
+}
+
+
+/* =========================================================
+   QUANTITY
+   ========================================================= */
+
+.quantity-control {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    white-space: nowrap;
+}
+
+.quantity-control button {
+    width: 21px;
+    height: 21px;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 4px;
+
+    background: transparent;
+
+    color: #222;
+
+    font-size: 16px;
+    line-height: 21px;
+
+    cursor: pointer;
+}
+
+.quantity-control button:hover {
+    background: #f0f2ff;
+
+    color: #0320c9;
+}
+
+.quantity-value {
+    width: 18px;
+
+    text-align: center;
+
+    color: #222;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   CART LINE TOTAL
+   ========================================================= */
+
+.cart-line-total {
+    text-align: right;
+
+    color: #222;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   DISCOUNT
+   ========================================================= */
+
+.discount-field {
+    min-height: 0;
+
+    margin: 0;
+
+    box-sizing: border-box;
+}
+
+.discount-field input {
+    height: 34px;
+}
+
+
+/* =========================================================
+   TOTALS
+   ========================================================= */
+
+.pos-totals {
+    min-height: 0;
+
+    margin: 0;
+
+    padding: 4px 0 0;
+
+    border-top: 1px solid #e5e5e5;
+
+    box-sizing: border-box;
+}
+
+.total-row {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin: 0 0 2px;
+
+    color: #666;
+
+    font-size: 11px;
+
+    line-height: 17px;
+}
+
+.total-row strong {
+    color: #222;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+}
+
+.discount-total strong {
+    color: #d00000;
+}
+
+.grand-total-row {
+    margin-top: 3px;
+
+    padding-top: 4px;
+
+    border-top: 1px solid #e5e5e5;
+
+    color: #222;
+
+    font-size: 15px;
+    line-height: 20px;
+}
+
+.grand-total-row strong {
+    color: #0320c9;
+
+    font-size: 17px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   PAYMENT METHOD
+   ========================================================= */
+
+.payment-method-row {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 22px;
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+}
+
+.payment-method-label {
+    color: #333;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.payment-method-value {
+    color: #222;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   CASH PAYMENT
+   ========================================================= */
+
+.cash-payment-section {
+    min-height: 0;
+
+    height: 72px;
+
+    margin: 0;
+
+    padding: 6px 9px;
+
+    border: 1px solid #e0e5eb;
+    border-radius: 8px;
+
+    background: #f8fafc;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+}
+
+.cash-payment-section label {
+    margin-bottom: 2px;
+
+    color: #334155;
+
+    font-size: 10px;
+    line-height: 13px;
+}
+
+.cash-payment-section input {
+    width: 100%;
+
+    height: 30px;
+
+    padding: 5px 9px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+
+    background: #fff;
+
+    color: #0f172a;
+
+    font-size: 12px;
+
+    outline: none;
+
+    box-sizing: border-box;
+}
+
+.cash-payment-section input:focus {
+    border-color: #3b82f6;
+
+    box-shadow:
+        0 0 0 2px rgba(59, 130, 246, 0.10);
+}
+
+.cash-change-row {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    height: 17px;
+
+    margin-top: 1px;
+    padding-top: 2px;
+
+    border-top: 1px solid #e2e8f0;
+
+    color: #475569;
+
+    font-size: 10px;
+    line-height: 15px;
+}
+
+.cash-change-row strong {
+    color: #0f172a;
+
+    font-size: 12px;
+}
+
+.cash-insufficient {
+    color: #d00000 !important;
+}
+
+.cash-sufficient {
+    color: #218739 !important;
+}
+
+
+/* =========================================================
+   PROCESS PAYMENT
+   ========================================================= */
+
+.pos-process-button {
+    width: 100%;
+
+    height: 40px;
+
+    margin: 0;
+    padding: 6px 10px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #222;
+
+    color: #fff;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    line-height: 20px;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+}
+
+.pos-process-button:hover:not(:disabled) {
+    background: #111;
+}
+
+.pos-process-button:disabled {
+    background: #aaa;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   SCROLLBARS
+   ========================================================= */
+
+.product-list::-webkit-scrollbar,
+.cart-items::-webkit-scrollbar,
+.receipt-box::-webkit-scrollbar {
+    width: 6px;
+}
+
+.product-list::-webkit-scrollbar-thumb,
+.cart-items::-webkit-scrollbar-thumb,
+.receipt-box::-webkit-scrollbar-thumb {
+    background: #c7c7c7;
+
+    border-radius: 10px;
+}
+
+.product-list::-webkit-scrollbar-track,
+.cart-items::-webkit-scrollbar-track,
+.receipt-box::-webkit-scrollbar-track {
+    background: #f5f5f5;
+}
+
+
+/* =========================================================
+   RECEIPT MODAL
+   ========================================================= */
+
+.receipt-modal {
+    display: none;
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.55);
+
+    box-sizing: border-box;
+}
+
+.receipt-modal.show {
+    display: flex;
+}
+
+.receipt-box {
+    width: 100%;
+    max-width: 430px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 22px;
+
+    border-radius: 12px;
+
+    background: #fff;
+
+    box-sizing: border-box;
+}
+
+.receipt-title {
+    margin-bottom: 16px;
+
+    text-align: center;
+}
+
+.receipt-title h2 {
+    margin: 0;
+
+    font-size: 20px;
+}
+
+.receipt-title p {
+    margin: 4px 0 0;
+
+    color: #777;
+
+    font-size: 12px;
+}
+
+.receipt-info {
+    margin-bottom: 12px;
+
+    padding: 11px 0;
+
+    border-top: 1px dashed #bbb;
+    border-bottom: 1px dashed #bbb;
+}
+
+.receipt-info-row {
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    margin-bottom: 6px;
+
+    font-size: 12px;
+}
+
+.receipt-info-row:last-child {
+    margin-bottom: 0;
+}
+
+.receipt-info-row strong {
+    text-align: right;
+}
+
+.receipt-items {
+    margin-bottom: 12px;
+}
+
+.receipt-item {
+    display: grid;
+
+    grid-template-columns: 1fr auto;
+
+    gap: 10px;
+
+    padding: 8px 0;
+
+    border-bottom: 1px solid #eee;
+
+    font-size: 12px;
+}
+
+.receipt-item-name {
+    font-weight: 600;
+}
+
+.receipt-item-details {
+    margin-top: 2px;
+
+    color: #777;
+
+    font-size: 11px;
+}
+
+.receipt-item-total {
+    text-align: right;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.receipt-totals {
+    padding-top: 11px;
+
+    border-top: 1px dashed #bbb;
+}
+
+.receipt-total-row {
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-bottom: 7px;
+
+    font-size: 12px;
+}
+
+.receipt-grand-total {
+    margin-top: 9px;
+
+    padding-top: 10px;
+
+    border-top: 1px solid #ddd;
+
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.receipt-actions {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 9px;
+
+    margin-top: 16px;
+}
+
+.receipt-actions button {
+    padding: 11px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.cancel-receipt {
+    border: 1px solid #ccc;
+
+    background: #d70210;
+
+    color: #fff;
+}
+
+.cancel-receipt:hover {
+    background: #b9000c;
+}
+
+.confirm-payment {
+    border: 0;
+
+    background: #222;
+
+    color: #fff;
+}
+
+.confirm-payment:hover:not(:disabled) {
+    background: #111;
+}
+
+.confirm-payment:disabled,
+.cancel-receipt:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+}
+
+.confirmed-message {
+    padding: 12px 0 0;
+
+    color: #218739;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-align: center;
+}
+
+
+/* =========================================================
+   MEDIUM DESKTOP
+   ========================================================= */
+
+@media (min-width: 1001px) and (max-width: 1250px) {
+
+    .pos-layout {
+        grid-template-columns: minmax(0, 1fr) 380px;
+    }
+
+    .product-list-header,
+    .product-list-row {
+        grid-template-columns:
+            minmax(0, 1fr)
+            105px
+            120px;
+    }
+
+}
+
+
+/* =========================================================
+   SHORT DESKTOP SCREENS
+   ========================================================= */
+
+@media (max-height: 760px) and (min-width: 1001px) {
+
+    .pos-page {
+        padding-top: 0;
+        padding-bottom: 4px;
+    }
+
+    .pos-header {
+        margin-bottom: 6px;
+    }
+
+    .pos-header h1 {
+        font-size: 25px;
+        line-height: 29px;
+    }
+
+    .pos-header p {
+        font-size: 11px;
+        line-height: 14px;
+    }
+
+    .pos-products {
+        padding: 11px 13px;
+    }
+
+    .products-header {
+        margin-bottom: 6px;
+    }
+
+    .product-tools {
+        margin-bottom: 5px;
+    }
+
+    .product-search,
+    .product-category {
+        height: 34px;
+    }
+
+    .product-list-row {
+        min-height: 54px;
+        padding: 7px 12px;
+    }
+
+    .pos-cart {
+        padding: 10px;
+
+        grid-template-rows:
+            25px
+            48px
+            minmax(105px, 1fr)
+            44px
+            64px
+            20px
+            67px
+            36px;
+
+        gap: 4px;
+    }
+
+    .customer-field input,
+    .discount-field input {
+        height: 31px;
+    }
+
+    .cash-payment-section {
+        height: 67px;
+        padding: 5px 8px;
+    }
+
+    .cash-payment-section input {
+        height: 27px;
+    }
+
+    .pos-process-button {
+        height: 36px;
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE / TABLET
+   ========================================================= */
+
+@media (max-width: 1000px) {
+
+    .pos-page {
+        height: auto;
+
+        min-height: auto;
+
+        overflow: visible;
+
+        padding-bottom: 20px;
+    }
+
+    .pos-layout {
+        grid-template-columns: 1fr;
+
+        height: auto;
+
+        overflow: visible;
+    }
+
+    .pos-products {
+        min-height: 500px;
+    }
+
+    .pos-cart {
+        height: auto;
+
+        min-height: 600px;
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 7px;
+
+        overflow: visible;
+    }
+
+    .cart-items {
+        height: 180px;
+
+        min-height: 180px;
+        max-height: 250px;
+    }
+
+    .cash-payment-section {
+        height: auto;
+
+        min-height: 0;
+        max-height: none;
+    }
+
+    .pos-process-button {
+        margin-top: 0;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .pos-header h1 {
+        font-size: 24px;
+    }
+
+    .product-tools {
+        grid-template-columns: 1fr;
+    }
+
+    .product-list-header,
+    .product-list-row {
+        grid-template-columns:
+            minmax(0, 1fr)
+            90px;
+    }
+
+    .product-list-header span:nth-child(2),
+    .product-list-row .product-list-price {
+        display: none;
+    }
+
+    .product-list-header,
+    .product-list-row {
+        gap: 8px;
+    }
+
+    .cart-row {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+    }
+
+    .cart-line-total {
+        display: none;
+    }
+
+    .receipt-actions {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* =========================================================
+   FINAL DESKTOP CART LAYOUT FIX
+   ========================================================= */
+
+@media (min-width: 1001px) {
+
+    /* -----------------------------------------------------
+       POS GRID
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-layout {
+        display: grid !important;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            420px !important;
+
+        grid-template-rows:
+            minmax(0, 1fr) !important;
+
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+
+        gap: 18px !important;
+
+        overflow: hidden !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* -----------------------------------------------------
+       BOTH PANELS
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-products,
+    .main-content:has(.pos-page) .pos-cart {
+
+        min-width: 0 !important;
+        min-height: 0 !important;
+
+        height: 100% !important;
+        max-height: 100% !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* -----------------------------------------------------
+       PRODUCTS
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-products {
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        overflow: hidden !important;
+    }
+
+
+    .main-content:has(.pos-page) .product-list-frame {
+
+        flex: 1 1 auto !important;
+
+        min-height: 0 !important;
+
+        height: auto !important;
+        max-height: none !important;
+
+        overflow: hidden !important;
+    }
+
+
+    .main-content:has(.pos-page) .product-list {
+
+        height: 100% !important;
+
+        min-height: 0 !important;
+
+        max-height: none !important;
+
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+    }
+
+
+    /* -----------------------------------------------------
+       CURRENT SALE PANEL
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart {
+
+        display: flex !important;
+
+        flex-direction: column !important;
+
+        min-width: 0 !important;
+        min-height: 0 !important;
+
+        height: 100% !important;
+        max-height: 100% !important;
+
+        padding: 12px !important;
+
+        overflow: hidden !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* -----------------------------------------------------
+       RESET DIRECT CHILD POSITIONING
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > * {
+
+        position: static !important;
+
+        box-sizing: border-box !important;
+
+        flex-shrink: 0 !important;
+    }
+
+
+    /* -----------------------------------------------------
+       CURRENT SALE TITLE
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > h2 {
+
+        flex: 0 0 auto !important;
+
+        width: 100% !important;
+
+        height: 27px !important;
+        min-height: 27px !important;
+
+        margin: 0 0 5px !important;
+
+        line-height: 27px !important;
+    }
+
+
+    /* -----------------------------------------------------
+       CUSTOMER
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > .customer-field {
+
+        flex: 0 0 auto !important;
+
+        width: 100% !important;
+
+        height: 52px !important;
+        min-height: 52px !important;
+
+        margin: 0 0 5px !important;
+    }
+
+
+    /* -----------------------------------------------------
+       CART ITEMS
+       
+       THIS IS THE ONLY FLEXIBLE SECTION.
+       IT GETS ALL REMAINING SPACE.
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > .cart-items {
+
+        flex: 1 1 0 !important;
+
+        width: 100% !important;
+
+        min-width: 0 !important;
+        min-height: 0 !important;
+
+        height: auto !important;
+        max-height: none !important;
+
+        margin: 0 !important;
+
+        padding: 0 3px 0 0 !important;
+
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* -----------------------------------------------------
+       DISCOUNT
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > .discount-field {
+
+        flex: 0 0 auto !important;
+
+        width: 100% !important;
+
+        height: 48px !important;
+        min-height: 48px !important;
+
+        margin: 5px 0 !important;
+    }
+
+
+    /* -----------------------------------------------------
+       TOTALS
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > .pos-totals {
+
+        flex: 0 0 auto !important;
+
+        width: 100% !important;
+
+        height: 70px !important;
+        min-height: 70px !important;
+
+        margin: 0 !important;
+
+        padding: 4px 0 0 !important;
+
+        overflow: hidden !important;
+    }
+
+
+    /* -----------------------------------------------------
+       PAYMENT METHOD
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > .payment-method-row {
+
+        flex: 0 0 auto !important;
+
+        width: 100% !important;
+
+        height: 22px !important;
+        min-height: 22px !important;
+
+        margin: 0 !important;
+
+        padding: 0 !important;
+    }
+
+
+    /* -----------------------------------------------------
+       CASH PAYMENT
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > .cash-payment-section {
+
+        flex: 0 0 auto !important;
+
+        width: 100% !important;
+
+        height: 72px !important;
+        min-height: 72px !important;
+
+        margin: 0 !important;
+
+        padding: 6px 9px !important;
+
+        overflow: hidden !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* -----------------------------------------------------
+       PROCESS PAYMENT
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .pos-cart > #processPaymentButton {
+
+        flex: 0 0 auto !important;
+
+        width: 100% !important;
+
+        height: 40px !important;
+        min-height: 40px !important;
+
+        margin: 5px 0 0 !important;
+    }
+
+
+    /* -----------------------------------------------------
+       CART ROWS
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .cart-row {
+
+        flex-shrink: 0 !important;
+
+        min-height: 52px !important;
+
+        height: auto !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* -----------------------------------------------------
+       EMPTY CART
+       ----------------------------------------------------- */
+
+    .main-content:has(.pos-page) .empty-cart {
+
+        min-height: 80px !important;
+
+        height: auto !important;
+
+        box-sizing: border-box !important;
+    }
+
+}
+
+
+/* =========================================================
+   CUSTOMER + DELIVERY BUTTON
+   ========================================================= */
+
+.customer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.customer-row input {
+    flex: 1;
+}
+
+.delivery-button {
+    flex: 0 0 auto;
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delivery-button:hover {
+    background: #1d4ed8;
+}
+
+
+
+/* =========================================================
+   CUSTOMER DELIVERY MANAGEMENT MODAL — POLISHED REDESIGN
+   ========================================================= */
+.delivery-management-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(10, 18, 32, 0.62);
+    backdrop-filter: blur(2px);
+    box-sizing: border-box;
+}
+.delivery-management-modal.show { display: flex; }
+.delivery-management-box {
+    width: min(1240px, 96vw);
+    height: min(780px, 92vh);
+    overflow: hidden;
+    border-radius: 18px;
+    background: #f7f8fb;
+    box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+.delivery-management-modal-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px 18px;
+    background: #fff;
+    border-bottom: 1px solid #e6e9ef;
+}
+.delivery-management-heading h2 { margin:0; color:#151a23; font-size:22px; line-height:28px; }
+.delivery-management-heading p { margin:4px 0 0; color:#7b8190; font-size:12px; }
+.delivery-management-close {
+    width: 34px; height:34px; padding:0; border:0; border-radius:50%;
+    background:#f3f5f8; color:#555d6b; font-size:22px; line-height:34px; cursor:pointer;
+}
+.delivery-management-close:hover { background:#e9edf3; color:#111827; }
+.delivery-management-toolbar {
+    flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:14px 24px; background:#fff; border-bottom:1px solid #e6e9ef; flex-wrap:wrap;
+}
+.delivery-management-filters { display:flex; gap:7px; flex-wrap:wrap; }
+.delivery-filter-button {
+    border:1px solid #dfe4eb; background:#fff; color:#626a78; border-radius:999px;
+    padding:7px 12px; font-size:11px; font-weight:700; cursor:pointer;
+}
+.delivery-filter-button:hover { background:#f5f7fa; }
+.delivery-filter-button.active { background:#2563eb; border-color:#2563eb; color:#fff; }
+.delivery-management-search {
+    width:240px; height:36px; padding:0 12px; border:1px solid #d8dde6; border-radius:8px;
+    background:#fff; color:#222; font-family:inherit; font-size:12px; outline:none; box-sizing:border-box;
+}
+.delivery-management-search:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.10); }
+.delivery-management-body { flex:1 1 auto; min-height:0; overflow:hidden; background:#f7f8fb; }
+.delivery-management-table-wrap { width:100%; height:100%; overflow:auto; padding:16px 24px 22px; box-sizing:border-box; }
+.delivery-management-table {
+    width:100%; min-width:980px; border-collapse:separate; border-spacing:0; background:#fff;
+    border:1px solid #e2e6ec; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(20,30,45,.03);
+}
+.delivery-management-table th {
+    padding:11px 13px; background:#f8f9fb; border-bottom:1px solid #e5e8ee; color:#747b88;
+    font-size:10px; font-weight:800; text-align:left; text-transform:uppercase; letter-spacing:.03em; white-space:nowrap;
+}
+.delivery-management-table td { padding:13px; border-bottom:1px solid #edf0f4; color:#343a46; font-size:12px; vertical-align:middle; }
+.delivery-management-table tbody tr:last-child td { border-bottom:0; }
+.delivery-management-table tbody tr:hover { background:#fbfcfe; }
+.delivery-transaction { font-weight:800; color:#1d4ed8; }
+.delivery-customer-name { font-weight:700; color:#222831; }
+.delivery-contact { color:#697180; }
+.delivery-date { font-weight:600; color:#3d4450; }
+.delivery-time { color:#697180; }
+.delivery-management-status {
+    display:inline-flex; align-items:center; gap:5px; padding:6px 9px; border-radius:999px;
+    background:#eef2f7; color:#596170; font-size:10px; font-weight:800; white-space:nowrap;
+}
+.delivery-management-status::before { content:''; width:6px; height:6px; border-radius:50%; background:#9aa2af; }
+.delivery-management-status.status-scheduled { background:#eef3fb; color:#315b91; }
+.delivery-management-status.status-scheduled::before { background:#5b8ed6; }
+.delivery-management-status.status-preparing { background:#fff5df; color:#946b17; }
+.delivery-management-status.status-preparing::before { background:#e4ad3b; }
+.delivery-management-status.status-out { background:#f0ebff; color:#6643a4; }
+.delivery-management-status.status-out::before { background:#8b65cf; }
+.delivery-management-status.status-delivered { background:#e7f7ee; color:#28734b; }
+.delivery-management-status.status-delivered::before { background:#42a96e; }
+.delivery-management-status.status-cancelled { background:#fdecec; color:#a33b3b; }
+.delivery-management-status.status-cancelled::before { background:#d65a5a; }
+.delivery-management-status-control { display:flex; align-items:center; gap:6px; }
+.delivery-management-status-select {
+    height:32px; min-width:122px; padding:0 8px; border:1px solid #d5dbe4; border-radius:7px;
+    background:#fff; color:#363c47; font-family:inherit; font-size:11px; outline:none;
+}
+.delivery-management-status-select:focus { border-color:#2563eb; }
+.delivery-management-save-button, .delivery-management-view-button {
+    height:32px; padding:0 10px; border:0; border-radius:7px; background:#2563eb; color:#fff;
+    font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+.delivery-management-save-button:hover {
+    background: #1d4ed8;
+}
+
+.delivery-management-save-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+
+/* VIEW BUTTON */
+
+.delivery-management-view-button {
+    width: 18px;
+    height: 18px;
+    padding: 0 !important;
+    margin: 0;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.delivery-management-view-button img {
+    width: 17px;
+    height: 17px;
+    display: block;
+    object-fit: contain;
+    margin: 0;
+    padding: 0;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+.delivery-management-view-button:hover,
+.delivery-management-view-button:focus,
+.delivery-management-view-button:active,
+.delivery-management-view-button:focus-visible {
+    width: 18px;
+    height: 18px;
+    padding: 0 !important;
+    margin: 0;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.delivery-management-view-button:hover img,
+.delivery-management-view-button:focus img,
+.delivery-management-view-button:active img,
+.delivery-management-view-button:focus-visible img {
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+
+/* EMPTY STATE */
+.delivery-management-empty {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.delivery-management-empty-icon {
+    margin-bottom: 10px;
+    font-size: 42px;
+}
+
+.delivery-management-empty h3 {
+    margin: 0 0 6px;
+    color: #333;
+    font-size: 18px;
+}
+
+.delivery-management-empty p {
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+}
+
+.delivery-management-no-results {
+    display: none;
+    padding: 40px 20px;
+    text-align: center;
+    color: #7b8190;
+    font-size: 12px;
+}
+
+.delivery-management-button {
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid #d7dbe1;
+    border-radius: 7px;
+    background: #fff;
+    color: #222;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.delivery-management-button:hover { background:#f3f5f8; border-color:#c7ccd4; }
+.delivery-management-toast {
+    position:fixed;
+    left:50%;
+    bottom:28px;
+    z-index:10010;
+    min-width:260px;
+    max-width:420px;
+    padding:11px 15px;
+    border:1px solid #d8e8dc;
+    border-radius:10px;
+    background:#f0fdf4;
+    color:#166534;
+    box-shadow:0 12px 30px rgba(15,23,42,.16);
+    font-size:12px;
+    font-weight:700;
+    text-align:center;
+    opacity:0;
+    pointer-events:none;
+    transform:translate(-50%, 12px);
+    transition:opacity .18s ease, transform .18s ease;
+}
+.delivery-management-toast.show {
+    opacity:1;
+    transform:translate(-50%, 0);
+}
+.delivery-management-toast.error {
+    border-color:#f0cccc;
+    background:#fff1f2;
+    color:#b42318;
+}
+
+@media (max-width:700px) {
+    .delivery-management-modal { padding:8px; }
+    .delivery-management-box { width:100%; height:96vh; border-radius:12px; }
+    .delivery-management-modal-header { padding:16px; }
+    .delivery-management-toolbar { padding:12px 16px; }
+    .delivery-management-search { width:100%; }
+    .delivery-management-table-wrap { padding:12px 16px 18px; }
+}
+
+
+.delivery-details-modal {
+    display:none; position:fixed; inset:0; z-index:10002; align-items:center; justify-content:center;
+    padding:20px; background:rgba(10,18,32,.62); backdrop-filter:blur(2px); box-sizing:border-box;
+}
+.delivery-details-box { width:100%; max-width:560px; max-height:88vh; overflow-y:auto; border-radius:16px; background:#fff; box-shadow:0 24px 60px rgba(0,0,0,.25); box-sizing:border-box; }
+.delivery-details-header { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid #e8ebf0; }
+.delivery-details-header h2 { margin:0; color:#171c25; font-size:19px; }
+.delivery-details-close { width:32px; height:32px; padding:0; border:0; border-radius:50%; background:#f3f5f8; color:#555d6b; font-size:22px; line-height:32px; cursor:pointer; }
+.delivery-details-close:hover { background:#e9edf3; }
+.delivery-details-body { padding:18px 20px 20px; }
+.delivery-details-status { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 14px; margin-bottom:14px; border-radius:10px; background:#f5f7fa; }
+.delivery-details-status span { color:#7a8290; font-size:11px; font-weight:700; }
+.delivery-details-status strong { font-size:12px; color:#315b91; }
+.delivery-details-section { margin-top:16px; }
+.delivery-details-section-title { margin:0 0 7px; color:#8a919e; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+.delivery-details-card { padding:11px 13px; border:1px solid #e7eaf0; border-radius:10px; background:#fbfcfd; }
+.delivery-details-row { display:flex; justify-content:space-between; gap:18px; padding:9px 0; border-bottom:1px solid #edf0f4; font-size:12px; }
+.delivery-details-row:last-child { border-bottom:0; }
+.delivery-details-row span { color:#777f8c; flex:0 0 105px; }
+.delivery-details-row strong { color:#242a33; text-align:right; overflow-wrap:anywhere; white-space:pre-wrap; }
+.delivery-details-status-value {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:5px 9px;
+    border-radius:999px;
+    font-size:10px !important;
+    white-space:nowrap !important;
+}
+.delivery-details-status-value::before {
+    content:'';
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#9aa2af;
+}
+.delivery-details-status-value.status-scheduled { background:#eef3fb; color:#315b91; }
+.delivery-details-status-value.status-scheduled::before { background:#5b8ed6; }
+.delivery-details-status-value.status-preparing { background:#fff5df; color:#946b17; }
+.delivery-details-status-value.status-preparing::before { background:#e4ad3b; }
+.delivery-details-status-value.status-out { background:#f0ebff; color:#6643a4; }
+.delivery-details-status-value.status-out::before { background:#8b65cf; }
+.delivery-details-status-value.status-delivered { background:#e7f7ee; color:#28734b; }
+.delivery-details-status-value.status-delivered::before { background:#42a96e; }
+.delivery-details-status-value.status-cancelled { background:#fdecec; color:#a33b3b; }
+.delivery-details-status-value.status-cancelled::before { background:#d65a5a; }
+
+
+/* =========================================================
+   RECEIPT LAYOUT HARDENING
+   Keeps the entire receipt together as one digital paper.
+   Does NOT change receipt data or JavaScript.
+   ========================================================= */
+
+#receiptModal {
+    position: fixed !important;
+    inset: 0 !important;
+
+    display: none !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    padding: 20px !important;
+
+    z-index: 99999 !important;
+
+    background: rgba(0, 0, 0, 0.55) !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal.show {
+    display: flex !important;
+}
+
+
+/* ---------------------------------------------------------
+   RECEIPT PAPER
+   --------------------------------------------------------- */
+
+#receiptModal .receipt-box {
+    position: relative !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    width: 100% !important;
+    max-width: 430px !important;
+
+    max-height: 90vh !important;
+
+    margin: 0 !important;
+    padding: 22px !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    box-sizing: border-box !important;
+
+    background: #ffffff !important;
+
+    border-radius: 12px !important;
+
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.25) !important;
+}
+
+
+/* ---------------------------------------------------------
+   KEEP EVERY RECEIPT SECTION INSIDE THE PAPER
+   --------------------------------------------------------- */
+
+#receiptModal .receipt-box > * {
+    width: 100% !important;
+
+    max-width: 100% !important;
+
+    box-sizing: border-box !important;
+
+    position: relative !important;
+
+    float: none !important;
+}
+
+
+/* ---------------------------------------------------------
+   RECEIPT HEADER
+   --------------------------------------------------------- */
+
+#receiptModal .receipt-title {
+    display: block !important;
+
+    width: 100% !important;
+
+    margin: 0 0 16px !important;
+
+    padding: 0 !important;
+
+    text-align: center !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal .receipt-title h2 {
+    display: block !important;
+
+    width: 100% !important;
+
+    margin: 0 !important;
+}
+
+#receiptModal .receipt-title p {
+    display: block !important;
+
+    width: 100% !important;
+
+    margin: 4px 0 0 !important;
+}
+
+
+/* ---------------------------------------------------------
+   RECEIPT INFORMATION
+   --------------------------------------------------------- */
+
+#receiptModal .receipt-info {
+    display: block !important;
+
+    width: 100% !important;
+
+    margin: 0 0 12px !important;
+
+    padding: 11px 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal .receipt-info-row {
+    display: flex !important;
+
+    width: 100% !important;
+
+    min-width: 0 !important;
+
+    align-items: flex-start !important;
+
+    justify-content: space-between !important;
+
+    gap: 15px !important;
+
+    margin: 0 0 6px !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal .receipt-info-row span {
+    display: block !important;
+
+    flex: 0 0 auto !important;
+
+    min-width: 0 !important;
+}
+
+#receiptModal .receipt-info-row strong {
+    display: block !important;
+
+    flex: 1 1 auto !important;
+
+    min-width: 0 !important;
+
+    max-width: 70% !important;
+
+    text-align: right !important;
+
+    overflow-wrap: anywhere !important;
+
+    word-break: break-word !important;
+}
+
+
+/* ---------------------------------------------------------
+   DELIVERY DETAILS
+   --------------------------------------------------------- */
+
+#receiptModal #receiptDeliverySection {
+    width: 100% !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal .receipt-delivery-row {
+    display: flex !important;
+
+    width: 100% !important;
+
+    align-items: flex-start !important;
+
+    justify-content: space-between !important;
+}
+
+
+/* ---------------------------------------------------------
+   RECEIPT ITEMS
+   --------------------------------------------------------- */
+
+#receiptModal .receipt-items {
+    display: block !important;
+
+    width: 100% !important;
+
+    margin: 0 0 12px !important;
+
+    padding: 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal .receipt-item {
+    display: grid !important;
+
+    grid-template-columns: minmax(0, 1fr) auto !important;
+
+    width: 100% !important;
+
+    min-width: 0 !important;
+
+    align-items: start !important;
+
+    gap: 10px !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal .receipt-item-name,
+#receiptModal .receipt-item-details {
+    min-width: 0 !important;
+
+    overflow-wrap: anywhere !important;
+
+    word-break: break-word !important;
+}
+
+#receiptModal .receipt-item-total {
+    min-width: 0 !important;
+
+    text-align: right !important;
+
+    white-space: nowrap !important;
+}
+
+
+/* ---------------------------------------------------------
+   RECEIPT TOTALS
+   --------------------------------------------------------- */
+
+#receiptModal .receipt-totals {
+    display: block !important;
+
+    width: 100% !important;
+
+    margin: 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal .receipt-total-row {
+    display: flex !important;
+
+    width: 100% !important;
+
+    align-items: center !important;
+
+    justify-content: space-between !important;
+
+    gap: 12px !important;
+
+    box-sizing: border-box !important;
+}
+
+#receiptModal .receipt-total-row span,
+#receiptModal .receipt-total-row strong {
+    min-width: 0 !important;
+}
+
+#receiptModal .receipt-total-row strong {
+    text-align: right !important;
+
+    white-space: nowrap !important;
+}
+
+
+/* ---------------------------------------------------------
+   CONFIRMED MESSAGE
+   --------------------------------------------------------- */
+
+#receiptModal .confirmed-message {
+    display: block;
+
+    width: 100% !important;
+
+    box-sizing: border-box !important;
+
+    text-align: center !important;
+}
+
+
+/* ---------------------------------------------------------
+   RECEIPT BUTTONS
+   --------------------------------------------------------- */
+
+#receiptModal .receipt-actions {
+    display: grid !important;
+
+    grid-template-columns: 1fr 1fr !important;
+
+    width: 100% !important;
+
+    margin: 16px 0 0 !important;
+
+    padding: 0 !important;
+
+    gap: 9px !important;
+
+    box-sizing: border-box !important;
+
+    position: relative !important;
+
+    float: none !important;
+}
+
+#receiptModal .receipt-actions button {
+    position: relative !important;
+
+    display: block !important;
+
+    width: 100% !important;
+
+    min-width: 0 !important;
+
+    margin: 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* ---------------------------------------------------------
+   PREVENT GLOBAL POS STYLES FROM MOVING RECEIPT ELEMENTS
+   --------------------------------------------------------- */
+
+#receiptModal .receipt-box button {
+    flex-shrink: 0 !important;
+}
+
+#receiptModal .receipt-box table,
+#receiptModal .receipt-box form {
+    max-width: 100% !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* ---------------------------------------------------------
+   MOBILE
+   --------------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    #receiptModal {
+        padding: 12px !important;
+    }
+
+    #receiptModal .receipt-box {
+        max-width: 100% !important;
+
+        max-height: 94vh !important;
+
+        padding: 18px !important;
+    }
+
+    #receiptModal .receipt-actions {
+        grid-template-columns: 1fr !important;
+    }
+
+}
+
+
+
+/* =========================================================
+   PRINT RECEIPT BUTTON
+   ========================================================= */
+
+#printReceiptButton {
+    display: none !important;
+    border: 0 !important;
+    background: #214477 !important;
+    color: #fff !important;
+}
+
+#printReceiptButton.print-ready {
+    display: block !important;
+}
+
+#printReceiptButton.print-ready:hover {
+    background: #17365f !important;
+}
+
+
+/* =========================================================
+   ACTUAL RECEIPT PRINTING
+   ========================================================= */
+
+@media print {
+
+    @page {
+        margin: 0;
+        size: 80mm auto;
+    }
+
+    /* Hide the entire POS page */
+    body * {
+        visibility: hidden !important;
+    }
+
+    /* Show only the receipt */
+    #receiptModal,
+    #receiptModal * {
+        visibility: visible !important;
+    }
+
+    #receiptModal {
+        display: flex !important;
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: none !important;
+        overflow: visible !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+    }
+
+    #receiptModal .receipt-box {
+        width: 80mm !important;
+        max-width: 80mm !important;
+        max-height: none !important;
+        height: auto !important;
+        margin: 0 auto !important;
+        padding: 5mm !important;
+        overflow: visible !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    /* Do not print UI buttons or confirmation message */
+    #receiptModal .receipt-actions,
+    #receiptModal .confirmed-message {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* Keep receipt content together */
+    #receiptModal .receipt-title,
+    #receiptModal .receipt-info,
+    #receiptModal .receipt-items,
+    #receiptModal .receipt-totals,
+    #receiptModal .receipt-item,
+    #receiptModal .receipt-grand-total {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    #receiptModal .receipt-item {
+        border-bottom-color: #777 !important;
+    }
+
+}
+
+</style>
+
+
+<!-- =========================================================
+     POS PAGE
+     ========================================================= -->
+
+<div class="pos-page">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="pos-header">
+
+        <div>
+
+            <h1>
+                POS Terminal
+            </h1>
+
+            <p>
+                Process customer sales and manage transactions.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            id="deliveryManagementButton"
+            class="delivery-management-button"
+        >
+            Deliveries
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         ERROR
+         ===================================================== -->
+
+    {% if error %}
+
+        <div class="pos-error">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         MAIN POS
+         ===================================================== -->
+
+    <div class="pos-layout">
+
+
+        <!-- =================================================
+             PRODUCTS
+             ================================================= -->
+
+        <section class="pos-products">
+
+
+            <div class="products-header">
+
+                <h2>
+                    Products
+                </h2>
+
+            </div>
+
+
+            <!-- SEARCH + CATEGORY -->
+
+            <div class="product-tools">
+
+                <input
+                    type="text"
+                    id="productSearch"
+                    class="product-search"
+                    placeholder="Search product or supplier..."
+                    autocomplete="off"
+                >
+
+
+                <select
+                    id="productCategory"
+                    class="product-category"
+                >
+
+                    <option value="all">
+                        All Categories
+                    </option>
+
+                    <option value="Cement">
+                        Cement
+                    </option>
+
+                    <option value="Steel">
+                        Steel
+                    </option>
+
+                    <option value="Paint">
+                        Paint
+                    </option>
+
+                    <option value="Plumbing">
+                        Plumbing
+                    </option>
+
+                    <option value="Electrical">
+                        Electrical
+                    </option>
+
+                    <option value="Tools">
+                        Tools
+                    </option>
+
+                    <option value="Lumber">
+                        Lumber
+                    </option>
+
+                    <option value="Hardware Accessories">
+                        Hardware Accessories
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- RESULT COUNT -->
+
+            <div
+                class="product-results-count"
+                id="productResultsCount"
+            >
+                Showing {{ products|length }} product(s)
+            </div>
+
+
+            <!-- PRODUCT LIST -->
+
+            <div class="product-list-frame">
+
+                <div class="product-list">
+
+
+                    <!-- TABLE HEADER -->
+
+                    <div class="product-list-header">
+
+                        <span>
+                            Product
+                        </span>
+
+                        <span>
+                            Price
+                        </span>
+
+                        <span>
+                            Stock
+                        </span>
+
+                    </div>
+
+
+                    <!-- PRODUCTS -->
+
+                    {% for product in products %}
+
+                        <div
+                            class="pos-product-card product-list-row
+                            {% if product.stock_quantity <= 0 %}
+                                product-unavailable
+                            {% endif %}"
+
+                            data-product-id="{{ product.id }}"
+                            data-product-name="{{ product.product_name }}"
+                            data-unit-price="{{ product.selling_price }}"
+                            data-stock="{{ product.stock_quantity }}"
+                            data-category="{{ product.category }}"
+                            data-supplier="{{ product.supplier }}"
+                        >
+
+
+                            <!-- PRODUCT -->
+
+                            <div class="product-list-name">
+
+                                <div class="product-name-main">
+                                    {{ product.product_name }}
+                                </div>
+
+                                <div class="product-supplier">
+                                    {{ product.supplier }}
+                                </div>
+
+                            </div>
+
+
+                            <!-- PRICE -->
+
+                            <div class="product-list-price">
+
+                                ₱{{ product.selling_price|floatformat:2 }}
+
+                            </div>
+
+
+                            <!-- STOCK -->
+
+                            <div class="product-list-stock">
+
+                                {% if product.stock_quantity <= 0 %}
+
+                                    <span class="stock-status stock-out">
+
+                                        <span class="stock-status-dot">
+                                            ●
+                                        </span>
+
+                                        Out of Stock
+
+                                    </span>
+
+                                {% elif product.stock_quantity <= 10 %}
+
+                                    <span class="stock-status stock-low">
+
+                                        <span class="stock-status-dot">
+                                            ●
+                                        </span>
+
+                                        {{ product.stock_quantity }} Low
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="stock-status stock-normal">
+
+                                        <span class="stock-status-dot">
+                                            ●
+                                        </span>
+
+                                        {{ product.stock_quantity }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="product-list-empty">
+                            No products available.
+                        </div>
+
+                    {% endfor %}
+
+
+                    <!-- NO SEARCH RESULTS -->
+
+                    <div
+                        id="noSearchResults"
+                        class="product-list-empty"
+                        style="display: none;"
+                    >
+                        No products match your search or category.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             CURRENT SALE
+             ================================================= -->
+
+        <form
+            method="POST"
+            action="{% url 'process_sale' %}"
+            class="pos-cart"
+            id="salesForm"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- TITLE -->
+
+            <h2>
+                Current Sale
+            </h2>
+
+
+            <!-- CUSTOMER -->
+
+            <div class="customer-field">
+
+                <label for="customerName">
+                    Customer
+                </label>
+
+                <div class="customer-row">
+
+                    <input
+                        type="text"
+                        id="customerName"
+                        name="customer_name"
+                        value="Walk-in Customer"
+                        placeholder="Walk-in Customer"
+                    >
+
+                    <button
+                        type="button"
+                        id="deliveryButton"
+                        class="delivery-button"
+                        onclick="document.getElementById('deliveryModal').style.display = 'flex';"
+                    >
+                        Delivery
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div
+                id="deliverySummary"
+                class="delivery-summary"
+                style="display: none;"
+            >
+
+                <div class="delivery-summary-info">
+
+                    <strong id="deliverySummaryCustomer">
+                        Delivery Customer
+                    </strong>
+
+                    <span id="deliverySummarySchedule">
+                        Delivery schedule
+                    </span>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="editDeliveryButton"
+                    class="edit-delivery-button"
+                >
+                    Edit
+                </button>
+
+            </div>
+
+
+            <!-- CART -->
+
+            <div
+                class="cart-items"
+                id="cartItems"
+            >
+
+                <div class="empty-cart">
+                    No products added yet.
+                </div>
+
+            </div>
+
+
+            <!-- DISCOUNT -->
+
+            <div class="discount-field">
+
+                <label for="discount">
+                    Discount (%)
+                </label>
+
+                <input
+                    type="number"
+                    id="discount"
+                    name="discount"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="0"
+                >
+
+            </div>
+
+
+            <!-- TOTALS -->
+
+            <div class="pos-totals">
+
+                <div class="total-row">
+
+                    <span>
+                        Subtotal
+                    </span>
+
+                    <strong id="subtotal">
+                        ₱0.00
+                    </strong>
+
+                </div>
+
+
+                <div class="total-row discount-total">
+
+                    <span id="discountPercentLabel">
+                        Discount (0%)
+                    </span>
+
+                    <strong id="discountAmount">
+                        -₱0.00
+                    </strong>
+
+                </div>
+
+
+                <div class="total-row grand-total-row">
+
+                    <span>
+                        Grand Total
+                    </span>
+
+                    <strong id="grandTotal">
+                        ₱0.00
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- PAYMENT METHOD -->
+
+            <div class="payment-method-row">
+
+                <span class="payment-method-label">
+                    Payment Method
+                </span>
+
+                <span class="payment-method-value">
+                    Cash
+                </span>
+
+                <input
+                    type="hidden"
+                    name="payment_method"
+                    value="Cash"
+                >
+
+            </div>
+
+
+            <!-- CASH -->
+
+            <div
+                class="cash-payment-section"
+                id="cashPaymentSection"
+            >
+
+                <label for="amountReceived">
+                    Cash Received
+                </label>
+
+                <input
+                    type="number"
+                    id="amountReceived"
+                    name="amount_received"
+                    min="0"
+                    step="0.01"
+                    placeholder="₱0.00"
+                >
+
+                <div class="cash-change-row">
+
+                    <span>
+                        Change
+                    </span>
+
+                    <strong id="changeAmount">
+                        ₱0.00
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROCESS PAYMENT -->
+
+            <button
+                type="button"
+                id="processPaymentButton"
+                class="pos-process-button"
+                disabled
+            >
+                Process Payment
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+   DELIVERY MODAL
+   ========================================================= -->
+<div
+    class="delivery-modal"
+    id="deliveryModal"
+>
+
+    <div class="delivery-modal-content">
+
+        <div class="delivery-modal-header">
+
+            <h2>Delivery Details</h2>
+
+            <button
+                type="button"
+                id="closeDeliveryModal"
+                class="delivery-close-button"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="delivery-modal-body">
+
+            <div class="delivery-field">
+
+                <label for="deliveryCustomerName">
+                    Customer Name
+                </label>
+
+                <input
+                    type="text"
+                    id="deliveryCustomerName"
+                    name="delivery_customer_name"
+                    placeholder="Enter customer name"
+                >
+
+            </div>
+
+
+            <div class="delivery-field">
+
+                <label for="deliveryContactNumber">
+                    Contact Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="deliveryContactNumber"
+                    name="delivery_contact_number"
+                    maxlength="11"
+                    inputmode="numeric"
+                    pattern="09[0-9]{9}"
+                    placeholder="09123456789"
+                >
+
+            </div>
+
+
+            <div class="delivery-field">
+
+                <label for="deliveryAddress">
+                    Delivery Address
+                </label>
+
+                <textarea
+                    id="deliveryAddress"
+                    name="delivery_address"
+                    rows="3"
+                    placeholder="Enter complete delivery address"
+                ></textarea>
+
+            </div>
+
+
+            <div class="delivery-field-row">
+
+                <div class="delivery-field">
+
+                    <label for="deliveryDate">
+                        Preferred Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="deliveryDate"
+                        name="delivery_date"
+                    >
+
+                </div>
+
+
+                <div class="delivery-field">
+
+                    <label for="deliveryTime">
+                        Preferred Time
+                    </label>
+
+                    <input
+                        type="time"
+                        id="deliveryTime"
+                        name="delivery_time"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="delivery-field">
+
+                <label for="deliveryNotes">
+                    Delivery Notes
+                </label>
+
+                <textarea
+                    id="deliveryNotes"
+                    name="delivery_notes"
+                    rows="3"
+                    placeholder="Special instructions or notes"
+                ></textarea>
+
+            </div>
+
+
+            <button
+                type="button"
+                id="saveDeliveryButton"
+                class="save-delivery-button"
+            >
+                Save Delivery Details
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     RECEIPT MODAL
+     ========================================================= -->
+
+<!-- =========================================================
+     CUSTOMER DELIVERY MANAGEMENT MODAL
+     ========================================================= -->
+<div class="delivery-management-modal" id="deliveryManagementModal">
+    <div class="delivery-management-box">
+        <div class="delivery-management-modal-header">
+            <div class="delivery-management-heading">
+                <h2>Customer Deliveries</h2>
+                <p>Monitor and manage outgoing customer orders.</p>
+            </div>
+            <button type="button" id="closeDeliveryManagement" class="delivery-management-close">×</button>
+        </div>
+
+        <div class="delivery-management-toolbar">
+            <div class="delivery-management-filters">
+                <button type="button" class="delivery-filter-button active" data-filter="All">All</button>
+                <button type="button" class="delivery-filter-button" data-filter="Scheduled">Scheduled</button>
+                <button type="button" class="delivery-filter-button" data-filter="Delivered">Delivered</button>
+                <button type="button" class="delivery-filter-button" data-filter="Cancelled">Cancelled</button>
+            </div>
+            <input type="search" id="deliveryManagementSearch" class="delivery-management-search" placeholder="Search customer or transaction...">
+        </div>
+
+        <div class="delivery-management-body">
+            {% if deliveries %}
+                <div class="delivery-management-table-wrap">
+                    <table class="delivery-management-table">
+                        <thead>
+                            <tr>
+                                <th>Transaction</th>
+                                <th>Customer</th>
+                                <th>Contact</th>
+                                <th>Schedule</th>
+                                <th>Status</th>
+                                {% if request.user.groups.all.0.name == "Admin" %}
+                                <th>Update Status</th>
+                                {% endif %}
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deliveryManagementTableBody">
+                            {% for delivery in deliveries %}
+                                <tr id="delivery-row-{{ delivery.id }}" data-delivery-status="{{ delivery.delivery_status|escape }}" data-search="{{ delivery.sale.transactionID|escape }} {{ delivery.customer.full_name|escape }} {{ delivery.contact_number|escape }} {{ delivery.delivery_address|escape }}">
+                                    <td><span class="delivery-transaction">{{ delivery.sale.transactionID }}</span></td>
+                                    <td><span class="delivery-customer-name">{{ delivery.customer.full_name }}</span></td>
+                                    <td><span class="delivery-contact">{{ delivery.contact_number }}</span></td>
+                                    <td>
+                                        <div class="delivery-date">
+                                            {% if delivery.preferred_delivery_date %}{{ delivery.preferred_delivery_date|date:"M d, Y" }}{% else %}—{% endif %}
+                                        </div>
+                                        <div class="delivery-time">
+                                            {% if delivery.preferred_delivery_time %}{{ delivery.preferred_delivery_time|time:"g:i A" }}{% else %}—{% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="delivery-management-status" id="status-badge-{{ delivery.id }}" data-status-value="{{ delivery.delivery_status|escape }}">
+                                            {{ delivery.get_delivery_status_display }}
+                                        </span>
+                                    </td>
+                                    {% if request.user.groups.all.0.name == "Admin" %}
+                                    <td>
+                                        <div class="delivery-management-status-control">
+                                            <select class="delivery-management-status-select" id="status-select-{{ delivery.id }}">
+                                                <option value="Scheduled" {% if delivery.delivery_status == "Scheduled" %}selected{% endif %}>Scheduled</option>
+                                                <option value="Delivered" {% if delivery.delivery_status == "Delivered" %}selected{% endif %}>Delivered</option>
+                                                <option value="Cancelled" {% if delivery.delivery_status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                                            </select>
+
+                                            <button
+                                                type="button"
+                                                class="delivery-management-save-button"
+                                                data-delivery-id="{{ delivery.id }}"
+                                            >
+                                                Save
+                                            </button>
+                                        </div>
+                                    </td>
+                                    {% endif %}
+                                    <td>
+                                        <button type="button" class="delivery-management-view-button"
+                                            data-transaction="{{ delivery.sale.transactionID|escape }}"
+                                            data-customer="{{ delivery.customer.full_name|escape }}"
+                                            data-contact="{{ delivery.contact_number|escape }}"
+                                            data-address="{{ delivery.delivery_address|escape }}"
+                                            data-date="{% if delivery.preferred_delivery_date %}{{ delivery.preferred_delivery_date|date:'M d, Y' }}{% else %}—{% endif %}"
+                                            data-time="{% if delivery.preferred_delivery_time %}{{ delivery.preferred_delivery_time|time:'g:i A' }}{% else %}—{% endif %}"
+                                            data-notes="{{ delivery.delivery_notes|default:'—'|escape }}"
+                                            data-status="{{ delivery.get_delivery_status_display|escape }}">   
+                                                                                 
+                                            <img src="{% static 'icons/view.svg' %}" alt="View">
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="delivery-management-no-results" id="deliveryManagementNoResults">No deliveries match your search or filter.</div>
+                </div>
+            {% else %}
+                <div class="delivery-management-empty">
+                    <div class="delivery-management-empty-icon">🚚</div>
+                    <h3>No Customer Deliveries</h3>
+                    <p>Customer delivery orders created through the POS will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="delivery-management-toast" id="deliveryManagementToast" role="status" aria-live="polite"></div>
+
+<div class="delivery-details-modal" id="deliveryDetailsModal">
+    <div class="delivery-details-box">
+        <div class="delivery-details-header">
+            <h2>Delivery Details</h2>
+            <button type="button" id="closeDeliveryDetails" class="delivery-details-close">×</button>
+        </div>
+        <div class="delivery-details-body">
+            <div class="delivery-details-row"><span>Transaction</span><strong id="detailTransaction">—</strong></div>
+            <div class="delivery-details-row"><span>Customer</span><strong id="detailCustomer">—</strong></div>
+            <div class="delivery-details-row"><span>Contact</span><strong id="detailContact">—</strong></div>
+            <div class="delivery-details-row"><span>Address</span><strong id="detailAddress">—</strong></div>
+            <div class="delivery-details-row"><span>Delivery Date</span><strong id="detailDate">—</strong></div>
+            <div class="delivery-details-row"><span>Delivery Time</span><strong id="detailTime">—</strong></div>
+            <div class="delivery-details-row"><span>Notes</span><strong id="detailNotes">—</strong></div>
+            <div class="delivery-details-row"><span>Status</span><strong id="detailStatus" class="delivery-details-status-value">—</strong></div>
+        </div>
+    </div>
+</div>
+
+<div
+    class="receipt-modal"
+    id="receiptModal"
+>
+    <div class="receipt-box">
+
+        <!-- RECEIPT TITLE -->
+        <div class="receipt-title">
+            <h2>
+                Receipt Preview
+            </h2>
+            <p>
+                Review the transaction before confirming.
+            </p>
+        </div>
+
+
+        <!-- RECEIPT INFORMATION -->
+        <div class="receipt-info">
+
+            <div class="receipt-info-row">
+                <span>
+                    Transaction
+                </span>
+                <strong id="receiptTransaction">
+                    Pending
+                </strong>
+            </div>
+
+
+            <div class="receipt-info-row">
+                <span>
+                    Customer
+                </span>
+                <strong id="receiptCustomer">
+                    Walk-in Customer
+                </strong>
+            </div>
+
+
+            <!-- DELIVERY INFORMATION -->
+            <div
+                id="receiptDeliverySection"
+                style="display: none;"
+            >
+
+                <div class="receipt-info-row receipt-delivery-row">
+                    <span>
+                        Contact
+                    </span>
+                    <strong id="receiptDeliveryContact">
+                    </strong>
+                </div>
+
+
+                <div class="receipt-info-row receipt-delivery-row">
+                    <span>
+                        Address
+                    </span>
+                    <strong id="receiptDeliveryAddress">
+                    </strong>
+                </div>
+
+
+                <div class="receipt-info-row receipt-delivery-row">
+                    <span>
+                        Delivery Date
+                    </span>
+                    <strong id="receiptDeliveryDate">
+                    </strong>
+                </div>
+
+
+                <div class="receipt-info-row receipt-delivery-row">
+                    <span>
+                        Delivery Time
+                    </span>
+                    <strong id="receiptDeliveryTime">
+                    </strong>
+                </div>
+
+
+                <div class="receipt-info-row receipt-delivery-row">
+                    <span>
+                        Notes
+                    </span>
+                    <strong id="receiptDeliveryNotes">
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <!-- PAYMENT INFORMATION -->
+            <div class="receipt-info-row">
+                <span>
+                    Payment
+                </span>
+                <strong id="receiptPayment">
+                    Cash
+                </strong>
+            </div>
+
+
+            <div
+                class="receipt-info-row"
+                id="receiptCashReceivedRow"
+            >
+                <span>
+                    Cash Received
+                </span>
+                <strong id="receiptCashReceived">
+                    ₱0.00
+                </strong>
+            </div>
+
+
+            <div
+                class="receipt-info-row"
+                id="receiptChangeRow"
+            >
+                <span>
+                    Change
+                </span>
+                <strong id="receiptChange">
+                    ₱0.00
+                </strong>
+            </div>
+
+        </div>
+
+
+        <!-- RECEIPT ITEMS -->
+        <div
+            class="receipt-items"
+            id="receiptItems"
+        >
+        </div>
+
+
+        <!-- RECEIPT TOTALS -->
+        <div class="receipt-totals">
+
+            <div class="receipt-total-row">
+                <span>
+                    Subtotal
+                </span>
+                <strong id="receiptSubtotal">
+                    ₱0.00
+                </strong>
+            </div>
+
+
+            <div class="receipt-total-row">
+                <span id="receiptDiscountLabel">
+                    Discount (0%)
+                </span>
+                <strong id="receiptDiscountAmount">
+                    -₱0.00
+                </strong>
+            </div>
+
+
+            <div class="receipt-total-row receipt-grand-total">
+                <span>
+                    Grand Total
+                </span>
+                <strong id="receiptTotal">
+                    ₱0.00
+                </strong>
+            </div>
+
+        </div>
+
+
+        <!-- CONFIRMED MESSAGE -->
+        <div
+            id="confirmedMessage"
+            class="confirmed-message"
+            style="display: none;"
+        >
+            Payment confirmed successfully.
+        </div>
+
+
+        <!-- RECEIPT ACTIONS -->
+        <div
+            class="receipt-actions"
+            id="receiptActions"
+        >
+
+            <button
+                type="button"
+                id="cancelReceiptButton"
+                class="cancel-receipt"
+            >
+                Cancel
+            </button>
+
+
+            <button
+                type="button"
+                id="printReceiptButton"
+                class="print-receipt"
+                style="display: none;"
+            >
+                Print Receipt
+            </button>
+
+
+            <button
+                type="button"
+                id="confirmPaymentButton"
+                class="confirm-payment"
+            >
+                Confirm Payment
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+
+    /* =====================================================
+       ELEMENTS
+       ===================================================== */
+
+    const salesForm =
+        document.getElementById('salesForm');
+
+    const cartItemsContainer =
+        document.getElementById('cartItems');
+
+    const subtotalElement =
+        document.getElementById('subtotal');
+
+    const discountInput =
+        document.getElementById('discount');
+
+    const discountPercentLabel =
+        document.getElementById('discountPercentLabel');
+
+    const discountAmountElement =
+        document.getElementById('discountAmount');
+
+    const grandTotalElement =
+        document.getElementById('grandTotal');
+
+    const processPaymentButton =
+        document.getElementById('processPaymentButton');
+
+    const amountReceivedInput =
+        document.getElementById('amountReceived');
+
+    const changeAmount =
+        document.getElementById('changeAmount');
+
+    const productSearch =
+        document.getElementById('productSearch');
+
+    const productCategory =
+        document.getElementById('productCategory');
+
+    const productResultsCount =
+        document.getElementById('productResultsCount');
+
+    const noSearchResults =
+        document.getElementById('noSearchResults');
+
+    const receiptModal =
+        document.getElementById('receiptModal');
+
+    const receiptTransaction =
+        document.getElementById('receiptTransaction');
+
+    const receiptCustomer =
+        document.getElementById('receiptCustomer');
+
+    const receiptPayment =
+        document.getElementById('receiptPayment');
+
+    const receiptItems =
+        document.getElementById('receiptItems');
+
+    const receiptSubtotal =
+        document.getElementById('receiptSubtotal');
+
+    const receiptDiscountLabel =
+        document.getElementById('receiptDiscountLabel');
+
+    const receiptDiscountAmount =
+        document.getElementById('receiptDiscountAmount');
+
+    const receiptTotal =
+        document.getElementById('receiptTotal');
+
+    const receiptCashReceived =
+        document.getElementById('receiptCashReceived');
+
+    const receiptChange =
+        document.getElementById('receiptChange');
+
+    const confirmPaymentButton =
+        document.getElementById('confirmPaymentButton');
+
+    const printReceiptButton =
+        document.getElementById('printReceiptButton');
+
+    const cancelReceiptButton =
+        document.getElementById('cancelReceiptButton');
+
+    const receiptActions =
+        document.getElementById('receiptActions');
+
+    const confirmedMessage =
+        document.getElementById('confirmedMessage');
+
+
+    /* =====================================================
+       CART
+       ===================================================== */
+
+    let cart = {};
+
+
+    /* =====================================================
+       MONEY
+       ===================================================== */
+
+    function formatMoney(value) {
+
+        const number =
+            Number(value) || 0;
+
+        return '₱' +
+            number.toLocaleString(
+                'en-PH',
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            );
+
+    }
+
+
+    /* =====================================================
+       ESCAPE HTML
+       ===================================================== */
+
+    function escapeHtml(value) {
+
+        const div =
+            document.createElement('div');
+
+        div.textContent =
+            value;
+
+        return div.innerHTML;
+
+    }
+
+
+    /* =====================================================
+       SUBTOTAL
+       ===================================================== */
+
+    function calculateSubtotal() {
+
+        let subtotal = 0;
+
+        Object.values(cart).forEach(
+            function (item) {
+
+                subtotal +=
+                    item.unitPrice *
+                    item.quantity;
+
+            }
+        );
+
+        return subtotal;
+
+    }
+
+
+    /* =====================================================
+       DISCOUNT
+       ===================================================== */
+
+    function getDiscountPercent() {
+
+        let discount =
+            parseFloat(
+                discountInput.value
+            );
+
+        if (isNaN(discount)) {
+            discount = 0;
+        }
+
+        discount =
+            Math.max(
+                0,
+                Math.min(
+                    100,
+                    discount
+                )
+            );
+
+        discountInput.value =
+            discount;
+
+        return discount;
+
+    }
+
+
+    /* =====================================================
+       TOTALS
+       ===================================================== */
+
+    function calculateTotals() {
+
+        const subtotal =
+            calculateSubtotal();
+
+        const discountPercent =
+            getDiscountPercent();
+
+        const discountAmount =
+            subtotal *
+            (discountPercent / 100);
+
+        const grandTotal =
+            subtotal -
+            discountAmount;
+
+
+        subtotalElement.textContent =
+            formatMoney(subtotal);
+
+        discountPercentLabel.textContent =
+            `Discount (${discountPercent}%)`;
+
+        discountAmountElement.textContent =
+            '-' +
+            formatMoney(discountAmount);
+
+        grandTotalElement.textContent =
+            formatMoney(grandTotal);
+
+
+        return {
+
+            subtotal:
+                subtotal,
+
+            discountPercent:
+                discountPercent,
+
+            discountAmount:
+                discountAmount,
+
+            grandTotal:
+                grandTotal
+
+        };
+
+    }
+
+
+    /* =====================================================
+       CASH / CHANGE
+       ===================================================== */
+
+    function updateCashChange() {
+
+        const totals =
+            calculateTotals();
+
+        const amountReceived =
+            parseFloat(
+                amountReceivedInput.value
+            ) || 0;
+
+        const change =
+            amountReceived -
+            totals.grandTotal;
+
+
+        if (change >= 0) {
+
+            changeAmount.textContent =
+                formatMoney(change);
+
+            changeAmount.classList.remove(
+                'cash-insufficient'
+            );
+
+            changeAmount.classList.add(
+                'cash-sufficient'
+            );
+
+        } else {
+
+            changeAmount.textContent =
+                formatMoney(0);
+
+            changeAmount.classList.remove(
+                'cash-sufficient'
+            );
+
+            changeAmount.classList.add(
+                'cash-insufficient'
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       PROCESS BUTTON
+       ===================================================== */
+
+    function updateProcessButton() {
+
+        const hasProducts =
+            Object.keys(cart).length > 0;
+
+        const totals =
+            calculateTotals();
+
+        const amountReceived =
+            parseFloat(
+                amountReceivedInput.value
+            ) || 0;
+
+        const enoughCash =
+            amountReceived >=
+            totals.grandTotal;
+
+
+        processPaymentButton.disabled =
+            !hasProducts ||
+            !enoughCash;
+
+    }
+
+
+    /* =====================================================
+       RENDER CART
+       ===================================================== */
+
+    function renderCart() {
+
+        cartItemsContainer.innerHTML = '';
+
+        const items =
+            Object.values(cart);
+
+
+        if (items.length === 0) {
+
+            cartItemsContainer.innerHTML = `
+                <div class="empty-cart">
+                    No products added yet.
+                </div>
+            `;
+
+            calculateTotals();
+            updateCashChange();
+            updateProcessButton();
+
+            return;
+
+        }
+
+
+        items.forEach(
+            function (item) {
+
+                const row =
+                    document.createElement('div');
+
+                row.className =
+                    'cart-row';
+
+
+                row.innerHTML = `
+
+                    <div>
+
+                        <div class="cart-product-name">
+
+                            ${escapeHtml(
+                                item.name
+                            )}
+
+                        </div>
+
+                        <div class="cart-unit-price">
+
+                            ${formatMoney(
+                                item.unitPrice
+                            )}
+
+                            each
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="remove-item"
+                            data-id="${item.id}"
+                        >
+                            Remove
+                        </button>
+
+                    </div>
+
+
+                    <div class="quantity-control">
+
+                        <button
+                            type="button"
+                            class="quantity-minus"
+                            data-id="${item.id}"
+                            aria-label="Decrease quantity"
+                        >
+                            −
+                        </button>
+
+                        <span class="quantity-value">
+
+                            ${item.quantity}
+
+                        </span>
+
+                        <button
+                            type="button"
+                            class="quantity-plus"
+                            data-id="${item.id}"
+                            aria-label="Increase quantity"
+                        >
+                            +
+                        </button>
+
+                    </div>
+
+
+                    <div class="cart-line-total">
+
+                        ${formatMoney(
+                            item.unitPrice *
+                            item.quantity
+                        )}
+
+                    </div>
+
+                `;
+
+
+                cartItemsContainer.appendChild(
+                    row
+                );
+
+            }
+        );
+
+
+        calculateTotals();
+        updateCashChange();
+        updateProcessButton();
+
+    }
+
+
+    /* =====================================================
+       SEARCH + CATEGORY FILTER
+       ===================================================== */
+
+    function filterProducts() {
+
+        const searchTerm =
+            productSearch.value
+                .trim()
+                .toLowerCase();
+
+        const selectedCategory =
+            productCategory.value;
+
+
+        const productCards =
+            document.querySelectorAll(
+                '.pos-product-card'
+            );
+
+
+        let visibleCount = 0;
+
+
+        productCards.forEach(
+            function (card) {
+
+                const name =
+                    (
+                        card.dataset.productName ||
+                        ''
+                    ).toLowerCase();
+
+                const supplier =
+                    (
+                        card.dataset.supplier ||
+                        ''
+                    ).toLowerCase();
+
+                const category =
+                    card.dataset.category ||
+                    '';
+
+
+                const matchesSearch =
+                    !searchTerm ||
+                    name.includes(searchTerm) ||
+                    supplier.includes(searchTerm) ||
+                    category
+                        .toLowerCase()
+                        .includes(searchTerm);
+
+
+                const matchesCategory =
+                    selectedCategory === 'all' ||
+                    category === selectedCategory;
+
+
+                const shouldShow =
+                    matchesSearch &&
+                    matchesCategory;
+
+
+                if (shouldShow) {
+
+                    card.style.display =
+                        'grid';
+
+                    visibleCount++;
+
+                } else {
+
+                    card.style.display =
+                        'none';
+
+                }
+
+            }
+        );
+
+
+        productResultsCount.textContent =
+            `Showing ${visibleCount} product(s)`;
+
+
+        noSearchResults.style.display =
+            visibleCount === 0
+                ? 'block'
+                : 'none';
+
+    }
+
+
+    productSearch.addEventListener(
+        'input',
+        filterProducts
+    );
+
+    productCategory.addEventListener(
+        'change',
+        filterProducts
+    );
+
+
+    /* =====================================================
+       ADD PRODUCTS
+       ===================================================== */
+
+    document
+        .querySelectorAll('.pos-product-card')
+        .forEach(
+            function (card) {
+
+                card.addEventListener(
+                    'click',
+                    function () {
+
+                        const id =
+                            card.dataset.productId;
+
+                        const name =
+                            card.dataset.productName;
+
+                        const unitPrice =
+                            parseFloat(
+                                card.dataset.unitPrice
+                            );
+
+                        const stock =
+                            parseInt(
+                                card.dataset.stock
+                            );
+
+
+                        /* OUT OF STOCK */
+
+                        if (stock <= 0) {
+
+                            alert(
+                                'This product is out of stock.'
+                            );
+
+                            return;
+
+                        }
+
+
+                        /* FIRST ADD */
+
+                        if (!cart[id]) {
+
+                            cart[id] = {
+
+                                id:
+                                    id,
+
+                                name:
+                                    name,
+
+                                unitPrice:
+                                    unitPrice,
+
+                                quantity:
+                                    1,
+
+                                stock:
+                                    stock
+
+                            };
+
+                        }
+
+
+                        /* ALREADY IN CART */
+
+                        else {
+
+                            if (
+                                cart[id].quantity >=
+                                cart[id].stock
+                            ) {
+
+                                alert(
+                                    'You cannot add more than the available stock.'
+                                );
+
+                                return;
+
+                            }
+
+                            cart[id].quantity++;
+
+                        }
+
+
+                        renderCart();
+
+                    }
+                );
+
+            }
+        );
+
+
+    /* =====================================================
+       CART BUTTONS
+       ===================================================== */
+
+    cartItemsContainer.addEventListener(
+        'click',
+        function (event) {
+
+            const id =
+                event.target.dataset.id;
+
+
+            if (!id) {
+                return;
+            }
+
+
+            /* DECREASE */
+
+            if (
+                event.target.classList.contains(
+                    'quantity-minus'
+                )
+            ) {
+
+                if (cart[id]) {
+
+                    cart[id].quantity--;
+
+                    if (
+                        cart[id].quantity <= 0
+                    ) {
+
+                        delete cart[id];
+
+                    }
+
+                }
+
+                renderCart();
+
+                return;
+
+            }
+
+
+            /* INCREASE */
+
+            if (
+                event.target.classList.contains(
+                    'quantity-plus'
+                )
+            ) {
+
+                if (cart[id]) {
+
+                    if (
+                        cart[id].quantity >=
+                        cart[id].stock
+                    ) {
+
+                        alert(
+                            'You cannot exceed available stock.'
+                        );
+
+                        return;
+
+                    }
+
+                    cart[id].quantity++;
+
+                }
+
+                renderCart();
+
+                return;
+
+            }
+
+
+            /* REMOVE */
+
+            if (
+                event.target.classList.contains(
+                    'remove-item'
+                )
+            ) {
+
+                delete cart[id];
+
+                renderCart();
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       DISCOUNT UPDATE
+       ===================================================== */
+
+    discountInput.addEventListener(
+        'input',
+        function () {
+
+            calculateTotals();
+            updateCashChange();
+            updateProcessButton();
+
+        }
+    );
+
+
+    /* =====================================================
+       CASH UPDATE
+       ===================================================== */
+
+    amountReceivedInput.addEventListener(
+        'input',
+        function () {
+
+            updateCashChange();
+            updateProcessButton();
+
+        }
+    );
+
+
+    /* =====================================================
+       PROCESS PAYMENT
+       ===================================================== */
+
+    processPaymentButton.addEventListener(
+        'click',
+        function () {
+
+            const items =
+                Object.values(cart);
+
+
+            if (items.length === 0) {
+
+                alert(
+                    'Please add at least one product.'
+                );
+
+                return;
+
+            }
+
+
+            const totals =
+                calculateTotals();
+
+
+            const amountReceived =
+                parseFloat(
+                    amountReceivedInput.value
+                ) || 0;
+
+
+            if (
+                amountReceived <
+                totals.grandTotal
+            ) {
+
+                alert(
+                    'Cash received is not enough to complete this payment.'
+                );
+
+                amountReceivedInput.focus();
+
+                return;
+
+            }
+
+
+            const customerName =
+                document
+                    .getElementById(
+                        'customerName'
+                    )
+                    .value
+                    .trim()
+                ||
+                'Walk-in Customer';
+
+
+            const change =
+                amountReceived -
+                totals.grandTotal;
+
+
+            /* RECEIPT PREVIEW */
+
+            receiptTransaction.textContent =
+                'Pending';
+
+            receiptCustomer.textContent =
+                customerName;
+
+            receiptPayment.textContent =
+                'Cash';
+
+
+            /* DELIVERY RECEIPT PREVIEW */
+
+            const receiptDeliverySection =
+                document.getElementById(
+                    'receiptDeliverySection'
+                );
+
+            const receiptDeliveryContact =
+                document.getElementById(
+                    'receiptDeliveryContact'
+                );
+
+            const receiptDeliveryAddress =
+                document.getElementById(
+                    'receiptDeliveryAddress'
+                );
+
+            const receiptDeliveryDate =
+                document.getElementById(
+                    'receiptDeliveryDate'
+                );
+
+            const receiptDeliveryTime =
+                document.getElementById(
+                    'receiptDeliveryTime'
+                );
+
+            const receiptDeliveryNotes =
+                document.getElementById(
+                    'receiptDeliveryNotes'
+                );
+
+
+            const previewDeliveryContact =
+                document
+                    .getElementById(
+                        'deliveryContactNumber'
+                    )
+                    .value
+                    .trim();
+
+            const previewDeliveryAddress =
+                document
+                    .getElementById(
+                        'deliveryAddress'
+                    )
+                    .value
+                    .trim();
+
+            const previewDeliveryDate =
+                document
+                    .getElementById(
+                        'deliveryDate'
+                    )
+                    .value;
+
+            const previewDeliveryTime =
+                document
+                    .getElementById(
+                        'deliveryTime'
+                    )
+                    .value;
+
+            const previewDeliveryNotes =
+                document
+                    .getElementById(
+                        'deliveryNotes'
+                    )
+                    .value
+                    .trim();
+
+
+            if (previewDeliveryAddress) {
+
+                if (receiptDeliverySection) {
+                    receiptDeliverySection.style.display =
+                        'block';
+                }
+
+                if (receiptDeliveryContact) {
+                    receiptDeliveryContact.textContent =
+                        previewDeliveryContact || '—';
+                }
+
+                if (receiptDeliveryAddress) {
+                    receiptDeliveryAddress.textContent =
+                        previewDeliveryAddress;
+                }
+
+                if (receiptDeliveryDate) {
+                    receiptDeliveryDate.textContent =
+                        previewDeliveryDate || '—';
+                }
+
+                if (receiptDeliveryTime) {
+                    receiptDeliveryTime.textContent =
+                        previewDeliveryTime || '—';
+                }
+
+                if (receiptDeliveryNotes) {
+                    receiptDeliveryNotes.textContent =
+                        previewDeliveryNotes || '—';
+                }
+
+            } else {
+
+                if (receiptDeliverySection) {
+                    receiptDeliverySection.style.display =
+                        'none';
+                }
+
+            }
+
+
+            receiptCashReceived.textContent =
+                formatMoney(
+                    amountReceived
+                );
+
+            receiptChange.textContent =
+                formatMoney(
+                    change
+                );
+
+            receiptSubtotal.textContent =
+                formatMoney(
+                    totals.subtotal
+                );
+
+            receiptDiscountLabel.textContent =
+                `Discount (${totals.discountPercent}%)`;
+
+            receiptDiscountAmount.textContent =
+                '-' +
+                formatMoney(
+                    totals.discountAmount
+                );
+
+            receiptTotal.textContent =
+                formatMoney(
+                    totals.grandTotal
+                );
+
+
+            /* BUILD RECEIPT ITEMS */
+
+            receiptItems.innerHTML =
+                '';
+
+
+            items.forEach(
+                function (item) {
+
+                    const receiptItem =
+                        document.createElement(
+                            'div'
+                        );
+
+                    receiptItem.className =
+                        'receipt-item';
+
+
+                    receiptItem.innerHTML = `
+
+                        <div>
+
+                            <div class="receipt-item-name">
+
+                                ${escapeHtml(
+                                    item.name
+                                )}
+
+                            </div>
+
+                            <div class="receipt-item-details">
+
+                                ${item.quantity}
+                                ×
+                                ${formatMoney(
+                                    item.unitPrice
+                                )}
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="receipt-item-total">
+
+                            ${formatMoney(
+                                item.unitPrice *
+                                item.quantity
+                            )}
+
+                        </div>
+
+                    `;
+
+
+                    receiptItems.appendChild(
+                        receiptItem
+                    );
+
+                }
+            );
+
+
+            /* RESET MODAL STATE */
+
+            receiptActions.style.display =
+                'grid';
+
+            confirmedMessage.style.display =
+                'none';
+
+            confirmPaymentButton.style.display =
+                'block';
+
+            printReceiptButton.classList.remove(
+                'print-ready'
+            );
+
+            printReceiptButton.style.display =
+                'none';
+
+            confirmPaymentButton.disabled =
+                false;
+
+            cancelReceiptButton.disabled =
+                false;
+
+            cancelReceiptButton.textContent =
+                'Cancel';
+
+
+            receiptModal.classList.add(
+                'show'
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       CANCEL RECEIPT
+       ===================================================== */
+
+    cancelReceiptButton.addEventListener(
+        'click',
+        function () {
+
+            receiptModal.classList.remove(
+                'show'
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       CONFIRM PAYMENT
+       ===================================================== */
+
+    confirmPaymentButton.addEventListener(
+        'click',
+        async function () {
+
+            if (
+                confirmPaymentButton.disabled
+            ) {
+
+                return;
+
+            }
+
+
+            const items =
+                Object.values(cart);
+
+
+            if (items.length === 0) {
+
+                alert(
+                    'Your cart is empty.'
+                );
+
+                return;
+
+            }
+
+
+            const totals =
+                calculateTotals();
+
+
+            const amountReceived =
+                parseFloat(
+                    amountReceivedInput.value
+                ) || 0;
+
+
+            if (
+                amountReceived <
+                totals.grandTotal
+            ) {
+
+                alert(
+                    'Cash received is not enough.'
+                );
+
+                return;
+
+            }
+
+
+            const customerName =
+                document
+                    .getElementById(
+                        'customerName'
+                    )
+                    .value
+                    .trim()
+                ||
+                'Walk-in Customer';
+
+
+            const discount =
+                getDiscountPercent();
+
+
+            /* PREVENT DOUBLE CLICK */
+
+            confirmPaymentButton.disabled =
+                true;
+
+            cancelReceiptButton.disabled =
+                true;
+
+
+            /* FORM DATA */
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                'csrfmiddlewaretoken',
+                salesForm.querySelector(
+                    '[name="csrfmiddlewaretoken"]'
+                ).value
+            );
+
+
+            formData.append(
+                'customer_name',
+                customerName
+            );
+
+
+            /* CASH ONLY */
+
+            formData.append(
+                'payment_method',
+                'Cash'
+            );
+
+
+            formData.append(
+                'discount',
+                discount
+            );
+
+
+            formData.append(
+                'amount_received',
+                amountReceived
+            );
+
+            const deliveryCustomerName =
+                document
+                    .getElementById('deliveryCustomerName')
+                    .value
+                    .trim();
+
+            const deliveryContactNumber =
+                document
+                    .getElementById('deliveryContactNumber')
+                    .value
+                    .trim();
+
+            const deliveryAddress =
+                document
+                    .getElementById('deliveryAddress')
+                    .value
+                    .trim();
+
+            const deliveryDate =
+                document
+                    .getElementById('deliveryDate')
+                    .value;
+
+            const deliveryTime =
+                document
+                    .getElementById('deliveryTime')
+                    .value;
+
+            const deliveryNotes =
+                document
+                    .getElementById('deliveryNotes')
+                    .value
+                    .trim();
+
+
+            formData.append(
+                'delivery_customer_name',
+                deliveryCustomerName
+            );
+
+            formData.append(
+                'delivery_contact_number',
+                deliveryContactNumber
+            );
+
+            formData.append(
+                'delivery_address',
+                deliveryAddress
+            );
+
+            formData.append(
+                'delivery_date',
+                deliveryDate
+            );
+
+            formData.append(
+                'delivery_time',
+                deliveryTime
+            );
+
+            formData.append(
+                'delivery_notes',
+                deliveryNotes
+            );
+
+
+            /* PRODUCTS */
+
+            items.forEach(
+                function (item) {
+
+                    formData.append(
+                        'product',
+                        item.id
+                    );
+
+                    formData.append(
+                        'quantity',
+                        item.quantity
+                    );
+
+                }
+            );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        salesForm.action,
+                        {
+                            method: 'POST',
+
+                            body: formData,
+
+                            headers: {
+                                'X-Requested-With':
+                                    'XMLHttpRequest'
+                            }
+
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    !response.ok ||
+                    !data.success
+                ) {
+
+                    throw new Error(
+                        data.error ||
+                        'Unable to process payment.'
+                    );
+
+                }
+
+
+                /* CONFIRMED DATA */
+
+                receiptTransaction.textContent =
+                    data.transactionID;
+
+                receiptCustomer.textContent =
+                    data.customer_name;
+
+                receiptPayment.textContent =
+                    'Cash';
+
+                const receiptDeliverySection =
+                    document.getElementById(
+                        'receiptDeliverySection'
+                    );
+
+                const receiptDeliveryContact =
+                    document.getElementById(
+                        'receiptDeliveryContact'
+                    );
+
+                const receiptDeliveryAddress =
+                    document.getElementById(
+                        'receiptDeliveryAddress'
+                    );
+
+                const receiptDeliveryDate =
+                    document.getElementById(
+                        'receiptDeliveryDate'
+                    );
+
+                const receiptDeliveryTime =
+                    document.getElementById(
+                        'receiptDeliveryTime'
+                    );
+
+                const receiptDeliveryNotes =
+                    document.getElementById(
+                        'receiptDeliveryNotes'
+                    );
+
+
+                if (
+                    data.delivery &&
+                    data.delivery.address
+                ) {
+
+                    if (receiptDeliverySection) {
+                        receiptDeliverySection.style.display =
+                            'block';
+                    }
+
+                    if (receiptDeliveryContact) {
+                        receiptDeliveryContact.textContent =
+                            data.delivery.contact_number;
+                    }
+
+                    if (receiptDeliveryAddress) {
+                        receiptDeliveryAddress.textContent =
+                            data.delivery.address;
+                    }
+
+                    if (receiptDeliveryDate) {
+                        receiptDeliveryDate.textContent =
+                            data.delivery.date;
+                    }
+
+                    if (receiptDeliveryTime) {
+                        receiptDeliveryTime.textContent =
+                            data.delivery.time;
+                    }
+
+                    if (receiptDeliveryNotes) {
+                        receiptDeliveryNotes.textContent =
+                            data.delivery.notes || '—';
+                    }
+
+                } else {
+
+                    if (receiptDeliverySection) {
+                        receiptDeliverySection.style.display =
+                            'none';
+                    }
+
+                }
+
+
+                receiptSubtotal.textContent =
+                    formatMoney(
+                        data.subtotal
+                    );
+
+
+                receiptDiscountLabel.textContent =
+                    `Discount (${data.discount}%)`;
+
+
+                receiptDiscountAmount.textContent =
+                    '-' +
+                    formatMoney(
+                        data.discount_amount
+                    );
+
+
+                receiptTotal.textContent =
+                    formatMoney(
+                        data.grand_total
+                    );
+
+
+                /* CASH */
+
+                const backendAmountReceived =
+                    Number(
+                        data.amount_received
+                    );
+
+                const backendChange =
+                    Number(
+                        data.change_amount
+                    );
+
+
+                receiptCashReceived.textContent =
+                    formatMoney(
+                        backendAmountReceived
+                    );
+
+                receiptChange.textContent =
+                    formatMoney(
+                        backendChange
+                    );
+
+
+                /* REBUILD RECEIPT */
+
+                receiptItems.innerHTML =
+                    '';
+
+
+                data.items.forEach(
+                    function (item) {
+
+                        const receiptItem =
+                            document.createElement(
+                                'div'
+                            );
+
+                        receiptItem.className =
+                            'receipt-item';
+
+
+                        receiptItem.innerHTML = `
+
+                            <div>
+
+                                <div class="receipt-item-name">
+
+                                    ${escapeHtml(
+                                        item.product_name
+                                    )}
+
+                                </div>
+
+                                <div class="receipt-item-details">
+
+                                    ${item.quantity}
+                                    ×
+                                    ${formatMoney(
+                                        item.unit_price
+                                    )}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="receipt-item-total">
+
+                                ${formatMoney(
+                                    item.subtotal
+                                )}
+
+                            </div>
+
+                        `;
+
+
+                        receiptItems.appendChild(
+                            receiptItem
+                        );
+
+                    }
+                );
+
+
+                /* CONFIRMED STATE */
+
+                confirmedMessage.textContent =
+                    `Payment confirmed — ${data.transactionID}`;
+
+                confirmedMessage.style.display =
+                    'block';
+
+
+                confirmPaymentButton.style.display =
+                    'none';
+
+                printReceiptButton.classList.add(
+                    'print-ready'
+                );
+
+                printReceiptButton.style.display =
+                    'block';
+
+
+                cancelReceiptButton.disabled =
+                    false;
+
+                cancelReceiptButton.textContent =
+                    'Done';
+
+
+                cancelReceiptButton.onclick =
+                    function () {
+
+                        window.location.reload();
+
+                    };
+
+
+            } catch (error) {
+
+                alert(
+                    error.message ||
+                    'Something went wrong while processing the payment.'
+                );
+
+
+                confirmPaymentButton.disabled =
+                    false;
+
+                cancelReceiptButton.disabled =
+                    false;
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       PRINT RECEIPT
+       ===================================================== */
+
+    printReceiptButton.addEventListener(
+        'click',
+        function () {
+
+            /* -------------------------------------------------
+               PRINT ONLY THE CONFIRMED RECEIPT
+               Uses a separate print window so the POS page
+               layout/CSS cannot make the print preview blank.
+               ------------------------------------------------- */
+
+            const receiptBox =
+                document.querySelector(
+                    '#receiptModal .receipt-box'
+                );
+
+            if (!receiptBox) {
+                alert('Unable to prepare the receipt for printing.');
+                return;
+            }
+
+            const printWindow =
+                window.open(
+                    '',
+                    '_blank',
+                    'width=420,height=700'
+                );
+
+            if (!printWindow) {
+                alert(
+                    'The print window was blocked by the browser. Please allow pop-ups for StockPOS and try again.'
+                );
+                return;
+            }
+
+            const receiptClone =
+                receiptBox.cloneNode(true);
+
+            /* Do not print the UI buttons/message. */
+            const printActions =
+                receiptClone.querySelector('.receipt-actions');
+
+            if (printActions) {
+                printActions.remove();
+            }
+
+            const printMessage =
+                receiptClone.querySelector('.confirmed-message');
+
+            if (printMessage) {
+                printMessage.remove();
+            }
+
+            printWindow.document.open();
+
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Receipt</title>
+                    <style>
+                        @page {
+                            size: 80mm auto;
+                            margin: 0;
+                        }
+
+                        * {
+                            box-sizing: border-box;
+                        }
+
+                        html,
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            width: 80mm;
+                            background: #fff;
+                        }
+
+                        body {
+                            font-family: Arial, sans-serif;
+                            color: #111;
+                        }
+
+                        .receipt-box {
+                            width: 80mm !important;
+                            max-width: 80mm !important;
+                            margin: 0 !important;
+                            padding: 5mm !important;
+                            background: #fff !important;
+                            border: 0 !important;
+                            border-radius: 0 !important;
+                            box-shadow: none !important;
+                            overflow: visible !important;
+                            color: #111 !important;
+                            font-family: "Courier New", Courier, monospace !important;
+                        }
+
+                        .receipt-title {
+                            width: 100%;
+                            margin: 0 0 16px;
+                            text-align: center;
+                        }
+
+                        .receipt-title h2 {
+                            margin: 0;
+                            font-size: 20px;
+                            font-weight: 700;
+                        }
+
+                        .receipt-title p {
+                            margin: 4px 0 0;
+                            color: #555;
+                            font-size: 11px;
+                        }
+
+                        .receipt-info {
+                            width: 100%;
+                            margin-bottom: 12px;
+                            padding: 11px 0;
+                            border-top: 1px dashed #777;
+                            border-bottom: 1px dashed #777;
+                        }
+
+                        .receipt-info-row {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: flex-start;
+                            gap: 12px;
+                            margin-bottom: 6px;
+                            font-size: 12px;
+                            line-height: 1.4;
+                        }
+
+                        .receipt-info-row:last-child {
+                            margin-bottom: 0;
+                        }
+
+                        .receipt-info-row strong {
+                            text-align: right;
+                            overflow-wrap: anywhere;
+                        }
+
+                        .receipt-delivery-row strong {
+                            max-width: 65%;
+                        }
+
+                        .receipt-items {
+                            width: 100%;
+                            margin-bottom: 12px;
+                        }
+
+                        .receipt-item {
+                            display: grid;
+                            grid-template-columns: minmax(0, 1fr) auto;
+                            gap: 10px;
+                            padding: 8px 0;
+                            border-bottom: 1px dotted #777;
+                            font-size: 12px;
+                            line-height: 1.4;
+                            break-inside: avoid;
+                            page-break-inside: avoid;
+                        }
+
+                        .receipt-item-name {
+                            font-weight: 700;
+                        }
+
+                        .receipt-item-details {
+                            margin-top: 2px;
+                            color: #555;
+                            font-size: 11px;
+                        }
+
+                        .receipt-item-total {
+                            text-align: right;
+                            font-weight: 700;
+                            white-space: nowrap;
+                        }
+
+                        .receipt-totals {
+                            width: 100%;
+                            padding-top: 11px;
+                            border-top: 1px dashed #777;
+                        }
+
+                        .receipt-total-row {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            gap: 10px;
+                            margin-bottom: 7px;
+                            font-size: 12px;
+                        }
+
+                        .receipt-total-row strong {
+                            text-align: right;
+                            white-space: nowrap;
+                        }
+
+                        .receipt-grand-total {
+                            margin-top: 9px;
+                            padding-top: 10px;
+                            border-top: 1px solid #777;
+                            font-size: 17px;
+                            font-weight: 800;
+                        }
+
+                        .receipt-grand-total strong {
+                            font-size: 18px;
+                        }
+
+                        @media print {
+                            html, body {
+                                width: 80mm;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${receiptClone.outerHTML}
+                </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+
+            /* Wait for the new document to render before printing. */
+            printWindow.focus();
+
+            setTimeout(function () {
+
+                printWindow.print();
+
+                printWindow.onafterprint =
+                    function () {
+                        printWindow.close();
+                    };
+
+            }, 300);
+
+        }
+    );
+
+
+
+    /* =====================================================
+       CLOSE MODAL OUTSIDE
+       ===================================================== */
+
+    receiptModal.addEventListener(
+        'click',
+        function (event) {
+
+            if (
+                event.target ===
+                receiptModal
+            ) {
+
+                receiptModal.classList.remove(
+                    'show'
+                );
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       PREVENT NORMAL FORM SUBMISSION
+       ===================================================== */
+
+    salesForm.addEventListener(
+        'submit',
+        function (event) {
+
+            event.preventDefault();
+
+        }
+    );
+
+
+    /* =====================================================
+       INITIAL
+       ===================================================== */
+
+    renderCart();
+
+    filterProducts();
+
+    /* =====================================================
+   DELIVERY CONTACT NUMBER
+   ===================================================== */
+
+const deliveryContactNumber =
+    document.getElementById('deliveryContactNumber');
+
+if (deliveryContactNumber) {
+    deliveryContactNumber.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 11);
+    });
+}
+
+    const deliveryButton =
+    document.getElementById('deliveryButton');
+
+    if (deliveryButton) {
+        deliveryButton.addEventListener('click', function () {
+
+            const modal =
+                document.getElementById('deliveryModal');
+
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+
+        });
+    }
+
+
+    const closeDeliveryModal =
+        document.getElementById('closeDeliveryModal');
+
+    if (closeDeliveryModal) {
+        closeDeliveryModal.addEventListener('click', function () {
+
+            const modal =
+                document.getElementById('deliveryModal');
+
+            if (modal) {
+                modal.style.display = 'none';
+            }
+
+        });
+    }
+
+    const saveDeliveryButton =
+        document.getElementById('saveDeliveryButton');
+
+    if (saveDeliveryButton) {
+        saveDeliveryButton.addEventListener('click', function () {
+
+            const deliveryCustomerName =
+                document
+                    .getElementById('deliveryCustomerName')
+                    .value
+                    .trim();
+
+            const deliveryContactNumber =
+                document
+                    .getElementById('deliveryContactNumber')
+                    .value
+                    .trim();
+
+            const deliveryAddress =
+                document
+                    .getElementById('deliveryAddress')
+                    .value
+                    .trim();
+
+            const deliveryDate =
+                document
+                    .getElementById('deliveryDate')
+                    .value;
+
+            const deliveryTime =
+                document
+                    .getElementById('deliveryTime')
+                    .value;
+
+            const deliveryNotes =
+                document
+                    .getElementById('deliveryNotes')
+                    .value
+                    .trim();
+
+
+            if (!deliveryCustomerName) {
+                alert('Please enter the customer name.');
+                return;
+            }
+
+            if (!deliveryContactNumber) {
+                alert('Please enter the contact number.');
+                return;
+            }
+
+            if (!deliveryAddress) {
+                alert('Please enter the delivery address.');
+                return;
+            }
+
+            if (!deliveryDate) {
+                alert('Please select a delivery date.');
+                return;
+            }
+
+            if (!deliveryTime) {
+                alert('Please select a delivery time.');
+                return;
+            }
+
+
+            /* ---------------------------------------------
+            UPDATE MAIN CUSTOMER FIELD
+            --------------------------------------------- */
+
+            const customerNameInput =
+                document.getElementById('customerName');
+
+            if (customerNameInput) {
+                customerNameInput.value =
+                    deliveryCustomerName;
+            }
+
+
+            /* ---------------------------------------------
+            FORMAT DELIVERY DATE
+            --------------------------------------------- */
+
+            const dateObject =
+                new Date(
+                    deliveryDate + 'T00:00:00'
+                );
+
+            const formattedDate =
+                dateObject.toLocaleDateString(
+                    'en-US',
+                    {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    }
+                );
+
+
+            /* ---------------------------------------------
+            FORMAT DELIVERY TIME
+            --------------------------------------------- */
+
+            const timeObject =
+                new Date(
+                    '2000-01-01T' + deliveryTime
+                );
+
+            const formattedTime =
+                timeObject.toLocaleTimeString(
+                    'en-US',
+                    {
+                        hour: 'numeric',
+                        minute: '2-digit'
+                    }
+                );
+
+
+            /* ---------------------------------------------
+            SHOW DELIVERY SUMMARY
+            --------------------------------------------- */
+
+            const deliverySummary =
+                document.getElementById(
+                    'deliverySummary'
+                );
+
+            const deliverySummaryCustomer =
+                document.getElementById(
+                    'deliverySummaryCustomer'
+                );
+
+            const deliverySummarySchedule =
+                document.getElementById(
+                    'deliverySummarySchedule'
+                );
+
+            if (deliverySummary) {
+
+                deliverySummary.style.display =
+                    'flex';
+
+            }
+
+            if (deliverySummaryCustomer) {
+
+                deliverySummaryCustomer.textContent =
+                    deliveryCustomerName;
+
+            }
+
+            if (deliverySummarySchedule) {
+
+                deliverySummarySchedule.textContent =
+                    'Delivery • ' +
+                    formattedDate +
+                    ' • ' +
+                    formattedTime;
+
+            }
+
+
+            /* ---------------------------------------------
+            CLOSE DELIVERY MODAL
+            --------------------------------------------- */
+
+            const deliveryModal =
+                document.getElementById(
+                    'deliveryModal'
+                );
+
+            if (deliveryModal) {
+
+                deliveryModal.style.display =
+                    'none';
+
+            }
+
+        });
+    }
+
+    const editDeliveryButton =
+        document.getElementById('editDeliveryButton');
+
+    if (editDeliveryButton) {
+        editDeliveryButton.addEventListener('click', function () {
+
+            const deliveryModal =
+                document.getElementById('deliveryModal');
+
+            if (deliveryModal) {
+                deliveryModal.style.display = 'flex';
+            }
+
+        });
+    }
+
+
+    /* =====================================================
+       CUSTOMER DELIVERY MANAGEMENT MODAL
+       ===================================================== */
+
+    function getCookie(name) {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')) {
+                return decodeURIComponent(
+                    cookie.substring(name.length + 1)
+                );
+            }
+        }
+        return '';
+    }
+
+    /* =====================================================
+       CUSTOMER DELIVERY MANAGEMENT MODAL
+       ===================================================== */
+
+    const deliveryManagementButton =
+        document.getElementById('deliveryManagementButton');
+
+    const deliveryManagementModal =
+        document.getElementById('deliveryManagementModal');
+
+    const closeDeliveryManagement =
+        document.getElementById('closeDeliveryManagement');
+
+    if (deliveryManagementButton) {
+        deliveryManagementButton.addEventListener(
+            'click',
+            function () {
+                if (deliveryManagementModal) {
+                    deliveryManagementModal.classList.add('show');
+                }
+            }
+        );
+    }
+
+    if (closeDeliveryManagement) {
+        closeDeliveryManagement.addEventListener(
+            'click',
+            function () {
+                if (deliveryManagementModal) {
+                    deliveryManagementModal.classList.remove('show');
+                }
+            }
+        );
+    }
+
+    if (deliveryManagementModal) {
+        deliveryManagementModal.addEventListener(
+            'click',
+            function (event) {
+                if (event.target === deliveryManagementModal) {
+                    deliveryManagementModal.classList.remove('show');
+                }
+            }
+        );
+    }
+
+
+    /* =====================================================
+       DELIVERY MANAGEMENT FILTERS / SEARCH
+       ===================================================== */
+
+    const deliveryFilterButtons =
+        document.querySelectorAll(
+            '.delivery-filter-button'
+        );
+
+    const deliverySearchInput =
+        document.getElementById(
+            'deliveryManagementSearch'
+        );
+
+
+    const deliveryManagementNoResults =
+        document.getElementById(
+            'deliveryManagementNoResults'
+        );
+
+    let activeDeliveryFilter = 'All';
+
+    function updateDeliveryManagementView() {
+
+        const deliveryRows =
+            document.querySelectorAll(
+                '#deliveryManagementTableBody tr'
+            );
+
+        const searchTerm =
+            deliverySearchInput
+                ? deliverySearchInput.value
+                    .trim()
+                    .toLowerCase()
+                : '';
+
+        let visibleCount = 0;
+
+        deliveryRows.forEach(
+            function (row) {
+
+                const status =
+                    row.dataset.deliveryStatus || '';
+
+                const searchText =
+                    row.dataset.search
+                        ? row.dataset.search.toLowerCase()
+                        : '';
+
+                const matchesFilter =
+                    activeDeliveryFilter === 'All' ||
+                    status === activeDeliveryFilter;
+
+                const matchesSearch =
+                    !searchTerm ||
+                    searchText.includes(searchTerm);
+
+                const shouldShow =
+                    matchesFilter && matchesSearch;
+
+                row.style.display =
+                    shouldShow ? '' : 'none';
+
+                if (shouldShow) {
+                    visibleCount += 1;
+                }
+            }
+        );
+
+
+        if (deliveryManagementNoResults) {
+            deliveryManagementNoResults.style.display =
+                visibleCount === 0 ? 'block' : 'none';
+        }
+    }
+
+    deliveryFilterButtons.forEach(
+        function (button) {
+
+            button.addEventListener(
+                'click',
+                function () {
+
+                    deliveryFilterButtons.forEach(
+                        function (item) {
+                            item.classList.remove('active');
+                        }
+                    );
+
+                    button.classList.add('active');
+
+                    activeDeliveryFilter =
+                        button.dataset.filter || 'All';
+
+                    updateDeliveryManagementView();
+                }
+            );
+        }
+    );
+
+    if (deliverySearchInput) {
+        deliverySearchInput.addEventListener(
+            'input',
+            updateDeliveryManagementView
+        );
+    }
+
+    updateDeliveryManagementView();
+
+
+    const deliveryManagementToast =
+        document.getElementById(
+            'deliveryManagementToast'
+        );
+
+    let deliveryToastTimer = null;
+
+    function showDeliveryToast(message, isError = false) {
+        if (!deliveryManagementToast) {
+            return;
+        }
+
+        deliveryManagementToast.textContent = message;
+        deliveryManagementToast.classList.toggle(
+            'error',
+            isError
+        );
+        deliveryManagementToast.classList.add('show');
+
+        if (deliveryToastTimer) {
+            clearTimeout(deliveryToastTimer);
+        }
+
+        deliveryToastTimer = setTimeout(
+            function () {
+                deliveryManagementToast.classList.remove('show');
+            },
+            2400
+        );
+    }
+
+
+    /* =====================================================
+       DELIVERY STATUS UPDATE
+       ===================================================== */
+
+    function applyDeliveryStatusClass(badge, status) {
+        if (!badge) return;
+        badge.classList.remove(
+            'status-scheduled',
+            'status-preparing',
+            'status-out',
+            'status-delivered',
+            'status-cancelled'
+        );
+        if (status === 'Scheduled') badge.classList.add('status-scheduled');
+        if (status === 'Delivered') badge.classList.add('status-delivered');
+        if (status === 'Cancelled') badge.classList.add('status-cancelled');
+    }
+
+    document.querySelectorAll('.delivery-management-status').forEach(
+        function (badge) {
+            applyDeliveryStatusClass(
+                badge,
+                badge.dataset.statusValue || badge.textContent.trim()
+            );
+        }
+    );
+
+    const deliveryStatusButtons =
+        document.querySelectorAll(
+            '.delivery-management-save-button'
+        );
+
+    deliveryStatusButtons.forEach(
+        function (button) {
+
+            button.addEventListener(
+                'click',
+                function () {
+
+                    const deliveryId =
+                        button.dataset.deliveryId;
+
+                    const statusSelect =
+                        document.getElementById(
+                            'status-select-' + deliveryId
+                        );
+
+                    const statusBadge =
+                        document.getElementById(
+                            'status-badge-' + deliveryId
+                        );
+
+                    if (!statusSelect) {
+                        return;
+                    }
+
+                    const newStatus =
+                        statusSelect.value;
+
+                    button.disabled = true;
+                    button.textContent = 'Saving...';
+
+                    const formData = new FormData();
+
+                    formData.append(
+                        'delivery_status',
+                        newStatus
+                    );
+
+                    const updateUrl =
+                        '{% url "update_delivery_status" 0 %}'
+                            .replace(
+                                '/0/',
+                                '/' + deliveryId + '/'
+                            );
+
+                    fetch(
+                        updateUrl,
+                        {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken':
+                                    getCookie('csrftoken'),
+                                'X-Requested-With':
+                                    'XMLHttpRequest'
+                            },
+                            body: formData
+                        }
+                    )
+                    .then(
+                        function (response) {
+                            return response.text()
+                                .then(
+                                    function (text) {
+
+                                        if (!response.ok) {
+                                            throw new Error(
+                                                'Server error: ' +
+                                                response.status
+                                            );
+                                        }
+
+                                        try {
+                                            return JSON.parse(text);
+                                        } catch (error) {
+                                            console.error(
+                                                'Server response:',
+                                                text
+                                            );
+
+                                            throw new Error(
+                                                'The server returned an invalid response.'
+                                            );
+                                        }
+                                    }
+                                );
+                        }
+                    )
+                    .then(
+                        function (data) {
+
+                            if (!data.success) {
+                                throw new Error(
+                                    data.error ||
+                                    'Unable to update delivery status.'
+                                );
+                            }
+
+                            if (statusBadge) {
+                                statusBadge.textContent =
+                                    data.status_display;
+                                statusBadge.dataset.statusValue =
+                                    data.status;
+                                applyDeliveryStatusClass(
+                                    statusBadge,
+                                    data.status
+                                );
+                            }
+
+                            const deliveryRow =
+                                document.getElementById(
+                                    'delivery-row-' + deliveryId
+                                );
+
+                            if (deliveryRow) {
+                                deliveryRow.dataset.deliveryStatus =
+                                    data.status;
+                            }
+
+                            updateDeliveryManagementView();
+
+                            const viewButton =
+                                document.querySelector(
+                                    '#delivery-row-' +
+                                    deliveryId +
+                                    ' .delivery-management-view-button'
+                                );
+
+                            if (viewButton) {
+                                viewButton.dataset.status =
+                                    data.status_display;
+                            }
+
+                            showDeliveryToast(
+                                'Delivery status updated successfully.'
+                            );
+                        }
+                    )
+                    .catch(
+                        function (error) {
+                            console.error(error);
+                            showDeliveryToast(
+                                error.message ||
+                                'Unable to update delivery status.',
+                                true
+                            );
+                        }
+                    )
+                    .finally(
+                        function () {
+                            button.disabled = false;
+                            button.textContent = 'Save';
+                        }
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       VIEW DELIVERY DETAILS
+       ===================================================== */
+
+    const deliveryViewButtons =
+        document.querySelectorAll(
+            '.delivery-management-view-button'
+        );
+
+    const deliveryDetailsModal =
+        document.getElementById(
+            'deliveryDetailsModal'
+        );
+
+    const closeDeliveryDetails =
+        document.getElementById(
+            'closeDeliveryDetails'
+        );
+
+    deliveryViewButtons.forEach(
+        function (button) {
+
+            button.addEventListener(
+                'click',
+                function () {
+
+                    document.getElementById(
+                        'detailTransaction'
+                    ).textContent =
+                        button.dataset.transaction || '—';
+
+                    document.getElementById(
+                        'detailCustomer'
+                    ).textContent =
+                        button.dataset.customer || '—';
+
+                    document.getElementById(
+                        'detailContact'
+                    ).textContent =
+                        button.dataset.contact || '—';
+
+                    document.getElementById(
+                        'detailAddress'
+                    ).textContent =
+                        button.dataset.address || '—';
+
+                    document.getElementById(
+                        'detailDate'
+                    ).textContent =
+                        button.dataset.date || '—';
+
+                    document.getElementById(
+                        'detailTime'
+                    ).textContent =
+                        button.dataset.time || '—';
+
+                    document.getElementById(
+                        'detailNotes'
+                    ).textContent =
+                        button.dataset.notes || '—';
+
+                    const detailStatus =
+                        document.getElementById(
+                            'detailStatus'
+                        );
+
+                    if (detailStatus) {
+                        const detailStatusText =
+                            button.dataset.status || '—';
+
+                        detailStatus.textContent =
+                            detailStatusText;
+
+                        detailStatus.classList.remove(
+                            'status-scheduled',
+                            'status-preparing',
+                            'status-out',
+                            'status-delivered',
+                            'status-cancelled'
+                        );
+
+                        if (detailStatusText === 'Scheduled') {
+                            detailStatus.classList.add('status-scheduled');
+                        } else if (detailStatusText === 'Delivered') {
+                            detailStatus.classList.add('status-delivered');
+                        } else if (detailStatusText === 'Cancelled') {
+                            detailStatus.classList.add('status-cancelled');
+                        }
+                    }
+
+                    if (deliveryDetailsModal) {
+                        deliveryDetailsModal.style.display =
+                            'flex';
+                    }
+
+                }
+            );
+
+        }
+    );
+
+
+    if (closeDeliveryDetails) {
+        closeDeliveryDetails.addEventListener(
+            'click',
+            function () {
+                if (deliveryDetailsModal) {
+                    deliveryDetailsModal.style.display =
+                        'none';
+                }
+            }
+        );
+    }
+
+
+    if (deliveryDetailsModal) {
+        deliveryDetailsModal.addEventListener(
+            'click',
+            function (event) {
+                if (event.target === deliveryDetailsModal) {
+                    deliveryDetailsModal.style.display =
+                        'none';
+                }
+            }
+        );
+    }
+});
+
+</script>
+
+{% endblock %}

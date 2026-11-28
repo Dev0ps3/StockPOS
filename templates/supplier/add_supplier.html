@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Add Supplier</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <p>
+        Supplier Name<br>
+        <input type="text" name="supplier_name">
+    </p>
+
+    <p>
+        Contact<br>
+        <input type="text" name="contact">
+    </p>
+
+    <p>
+        Address<br>
+        <textarea name="address"></textarea>
+    </p>
+
+    <button type="submit">
+        Save Supplier
+    </button>
+
+</form>
+
+{% endblock %}

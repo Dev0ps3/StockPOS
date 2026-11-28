@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h1>Create Purchase Order</h1>
+
+    <hr>
+
+    {% if error %}
+        <p class="error-message">
+            {{ error }}
+        </p>
+    {% endif %}
+
+    <form method="POST" id="purchaseOrderForm">
+
+        {% csrf_token %}
+
+        <!-- SUPPLIER -->
+        <div class="form-group">
+
+            <label for="supplier">
+                <strong>Supplier</strong>
+            </label>
+
+            <select
+                name="supplier"
+                id="supplier"
+                required
+            >
+
+                <option value="">
+                    -- Select Supplier --
+                </option>
+
+                {% for supplier in suppliers %}
+
+                    <option value="{{ supplier.id }}">
+                        {{ supplier.supplier_name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <hr>
+
+
+        <!-- PRODUCTS -->
+        <h2>Order Products</h2>
+
+        <div id="productRows">
+
+            <!-- Product rows will be added here -->
+
+        </div>
+
+
+        <button
+            type="button"
+            id="addProductButton"
+        >
+            + Add Product
+        </button>
+
+
+        <hr>
+
+
+        <!-- ACTIONS -->
+
+        <button
+            type="submit"
+            id="createPOButton"
+        >
+            Create Purchase Order
+        </button>
+
+        <a href="{% url 'purchase_order_list' %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const supplierSelect =
+        document.getElementById("supplier");
+
+    const productRows =
+        document.getElementById("productRows");
+
+    const addProductButton =
+        document.getElementById("addProductButton");
+
+    const form =
+        document.getElementById("purchaseOrderForm");
+
+
+    let products = [];
+
+
+    // =====================================================
+    // LOAD PRODUCTS FOR SELECTED SUPPLIER
+    // =====================================================
+
+    supplierSelect.addEventListener(
+        "change",
+        function () {
+
+            const supplierId =
+                this.value;
+
+
+            // If there are already products,
+            // ask for confirmation before clearing them.
+
+            if (
+                productRows.children.length > 0 &&
+                supplierId
+            ) {
+
+                const confirmed = confirm(
+                    "Changing the supplier will clear all products currently added to this purchase order.\n\nDo you want to continue?"
+                );
+
+
+                if (!confirmed) {
+
+                    // Restore previous supplier
+
+                    this.value =
+                        this.dataset.previousSupplier || "";
+
+                    return;
+
+                }
+
+
+                // Clear existing products
+
+                productRows.innerHTML = "";
+
+            }
+
+
+            // Remember selected supplier
+
+            this.dataset.previousSupplier =
+                supplierId;
+
+
+            if (!supplierId) {
+
+                products = [];
+
+                return;
+
+            }
+
+
+            // Fetch products belonging
+            // ONLY to this supplier.
+
+            fetch(
+                `/purchase-orders/products-by-supplier/${supplierId}/`
+            )
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Failed to load products."
+                    );
+                }
+
+                return response.json();
+
+            })
+            .then(data => {
+
+                products = data.products;
+
+                console.log(
+                    "Products loaded:",
+                    products
+                );
+
+            })
+            .catch(error => {
+
+                console.error(
+                    "Error loading products:",
+                    error
+                );
+
+                products = [];
+
+                alert(
+                    "Unable to load products for this supplier."
+                );
+
+            });
+
+        }
+    );
+
+
+    // =====================================================
+    // ADD PRODUCT ROW
+    // =====================================================
+
+    addProductButton.addEventListener(
+        "click",
+        function () {
+
+            if (!supplierSelect.value) {
+
+                alert(
+                    "Please select a supplier first."
+                );
+
+                return;
+
+            }
+
+
+            if (products.length === 0) {
+
+                alert(
+                    "This supplier has no products available."
+                );
+
+                return;
+
+            }
+
+
+            const row =
+                document.createElement("div");
+
+            row.classList.add(
+                "purchase-order-product-row"
+            );
+
+
+            // PRODUCT SELECT
+
+            const productSelect =
+                document.createElement("select");
+
+            productSelect.name = "product";
+
+            productSelect.required = true;
+
+
+            const defaultOption =
+                document.createElement("option");
+
+            defaultOption.value = "";
+
+            defaultOption.textContent =
+                "-- Select Product --";
+
+            productSelect.appendChild(
+                defaultOption
+            );
+
+
+            products.forEach(function (product) {
+
+                const option =
+                    document.createElement("option");
+
+                option.value =
+                    product.id;
+
+                option.textContent =
+                    product.product_name;
+
+                productSelect.appendChild(
+                    option
+                );
+
+            });
+
+
+            // QUANTITY INPUT
+
+            const quantityInput =
+                document.createElement("input");
+
+            quantityInput.type = "number";
+
+            quantityInput.name = "quantity";
+
+            quantityInput.min = "1";
+
+            quantityInput.value = "1";
+
+            quantityInput.required = true;
+
+
+            // REMOVE BUTTON
+
+            const removeButton =
+                document.createElement("button");
+
+            removeButton.type = "button";
+
+            removeButton.textContent =
+                "Remove";
+
+
+            removeButton.addEventListener(
+                "click",
+                function () {
+
+                    row.remove();
+
+                }
+            );
+
+
+            // ADD EVERYTHING TO ROW
+
+            row.appendChild(
+                productSelect
+            );
+
+            row.appendChild(
+                quantityInput
+            );
+
+            row.appendChild(
+                removeButton
+            );
+
+
+            productRows.appendChild(
+                row
+            );
+
+        }
+    );
+
+
+    // =====================================================
+    // PREVENT DUPLICATE PRODUCTS
+    // =====================================================
+
+    form.addEventListener(
+        "submit",
+        function (event) {
+
+            const selectedProducts =
+                document.querySelectorAll(
+                    'select[name="product"]'
+                );
+
+            const selectedIds = [];
+
+            let duplicateFound = false;
+
+
+            selectedProducts.forEach(
+                function (select) {
+
+                    if (
+                        selectedIds.includes(
+                            select.value
+                        )
+                    ) {
+
+                        duplicateFound = true;
+
+                    }
+
+                    selectedIds.push(
+                        select.value
+                    );
+
+                }
+            );
+
+
+            if (duplicateFound) {
+
+                event.preventDefault();
+
+                alert(
+                    "You cannot add the same product twice to one purchase order."
+                );
+
+            }
+
+
+            if (
+                selectedProducts.length === 0
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please add at least one product."
+                );
+
+            }
+
+        }
+    );
+
+});
+
+</script>
+
+{% endblock %}
